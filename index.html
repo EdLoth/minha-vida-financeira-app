@@ -1492,6 +1492,19 @@
 .of-chart-caption{color:#86abb5;font-size:11px;line-height:1.55;margin:15px 0 0}
 @media(max-width:640px){.of-head-actions{width:100%;justify-content:space-between}.of-sync-button{flex-shrink:0}.of-graph{height:195px}.of-chart-meta{gap:8px}.of-chart-toolbar{margin-top:6px}}
 
+
+/* Assinatura Million: gradiente usado apenas no emblema e em estados de interação. */
+.marca-ico{width:40px;height:40px;border-radius:50%;background:transparent;box-shadow:0 4px 15px rgba(121,56,173,.14);overflow:hidden}
+.marca-ico .million-emblem{width:40px;height:40px;display:block;stroke:none;flex-shrink:0}
+.marca-ico:hover{box-shadow:0 0 0 3px rgba(163,78,220,.10),0 5px 18px rgba(176,91,194,.22)}
+@media(hover:hover){
+  .btn.pri:hover{background:linear-gradient(115deg,#8249DA,#C66DAF 55%,#E7A93C);border-color:#B77BC9;color:#fff;opacity:1;box-shadow:0 6px 20px rgba(140,66,191,.20)}
+  .of-sync-button:hover{background:linear-gradient(115deg,#5141A1,#9860B0 60%,#C68E64);border-color:#A76CB5}
+  .summary-kpi:hover{box-shadow:0 5px 25px rgba(128,73,177,.10);border-color:rgba(159,104,194,.36)}
+  .navbtn:hover .nicon{color:#C187DB}
+}
+@media(prefers-reduced-motion:reduce){.marca-ico,.summary-kpi{transition:none}}
+
 </style>
 <link rel="stylesheet" href="rebrand.css?v=8c0ea68b3792">
 </head>
@@ -1510,7 +1523,7 @@
 
   <div class="topbar">
     <div class="marca">
-      <span class="marca-ico" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span>
+      <span class="marca-ico" aria-hidden="true"><svg class="million-emblem" viewBox="0 0 360 360" xmlns="http://www.w3.org/2000/svg" fill="none"><defs><linearGradient id="million-rim" x1="40" y1="330" x2="323" y2="36" gradientUnits="userSpaceOnUse"><stop stop-color="#9046E8"/><stop offset=".53" stop-color="#CC78B5"/><stop offset="1" stop-color="#F2B627"/></linearGradient><linearGradient id="million-left" x1="86" y1="252" x2="184" y2="99" gradientUnits="userSpaceOnUse"><stop stop-color="#9447E4"/><stop offset=".53" stop-color="#BE74B7"/><stop offset="1" stop-color="#F3B826"/></linearGradient><linearGradient id="million-right" x1="198" y1="255" x2="267" y2="106" gradientUnits="userSpaceOnUse"><stop stop-color="#9341E7"/><stop offset=".51" stop-color="#C778B1"/><stop offset="1" stop-color="#F2B526"/></linearGradient><radialGradient id="million-bg" cx=".62" cy=".38" r=".76"><stop stop-color="#2E143A"/><stop offset="1" stop-color="#15111D"/></radialGradient></defs><circle cx="180" cy="180" r="173" fill="url(#million-rim)"/><circle cx="180" cy="180" r="168" fill="url(#million-bg)"/><path d="M130 100H165Q176 100 171 112L135 174Q129 183 136 192L169 247Q175 259 162 260H133Q127 260 123 253L85 185Q81 178 89 178H120Q128 178 123 170L110 147Q105 139 110 130L130 100Z" fill="url(#million-left)"/><path d="M197 100H227Q232 100 236 108L274 174Q278 181 270 181H239Q232 181 236 189L250 213Q254 221 249 230L231 259H196Q185 259 190 247L226 186Q231 178 225 169L191 112Q186 101 197 100Z" fill="url(#million-right)"/></svg></span>
       <div class="marca-txt"><h1>Million</h1><span class="marca-sub" id="marcaSub">Meu Mês</span></div>
     </div>
     <div class="month-picker" id="monthPicker">
