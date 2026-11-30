@@ -34,7 +34,7 @@ d.rounded_rectangle((28,28,1172,602),radius=36,outline=(59,47,75),width=2)
 img=render(310)
 im.paste(img,(78,148),img)
 def font(size,bold=False):
-    return ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-"+("Bold" if bold else "Sans")+".ttf",size)
+    return ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans"+("-Bold" if bold else "")+".ttf",size)
 d=ImageDraw.Draw(im)
 d.text((460,157),"Million",font=font(99,True),fill=(247,246,250),stroke_width=0)
 d.rounded_rectangle((465,292,710,297),radius=2,fill=(172,92,195))
