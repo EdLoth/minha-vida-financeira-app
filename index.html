@@ -1592,7 +1592,7 @@
 @media(max-width:640px){.of-history-section{padding:15px}.of-history-kpis{grid-template-columns:1fr}.of-history-kpis b{margin-top:3px}}
 
 </style>
-<link rel="stylesheet" href="rebrand.css?v=7028b9450959">
+<link rel="stylesheet" href="rebrand.css?v=01ad1d501323">
 </head>
 <body>
 <div class="portao" id="portao">
@@ -1822,9 +1822,9 @@
     </div>
   </form>
 </div>
-<script src="motor.js?v=7028b9450959"></script>
-<script src="sync.js?v=7028b9450959"></script>
-<script src="inteligencia.js?v=7028b9450959"></script>
+<script src="motor.js?v=01ad1d501323"></script>
+<script src="sync.js?v=01ad1d501323"></script>
+<script src="inteligencia.js?v=01ad1d501323"></script>
 <script>
 /* =========================================================================
    DADOS — tudo vem de data/financas.json, no repositório privado (lido e
@@ -2101,14 +2101,14 @@ function renderHistoricoInvestimentos(snap, investments){
     const timeline=rows.slice(-35).reverse().map(o=>{
       const c=o.comparacao||{};
       return '<div class="of-history-day"><div class="of-history-day-top"><b>'+dt(o.data)+'</b><strong>'+money(o.saldo)+'</strong></div>'+
-        '<div class="of-history-day-detail">Variação '+signed(c.variacaoSaldo)+' · Rendimento estimado '+signed(c.rendimentoEstimadoBruto)+' · Possível movimentação '+signed(c.movimentacaoPossivelAposEstimativa)+'</div>'+
+        '<div class="of-history-day-detail">Variação '+signed(c.variacaoSaldo)+' · Rendimento '+(c.fonteRendimentoUtilizada==='variacao_rendimento_informado'?'informado':'estimado')+' '+signed(c.rendimentoUtilizadoNoCalculo??c.rendimentoEstimadoBruto)+' · Possível movimentação '+signed(c.movimentacaoPossivelAposEstimativa)+'</div>'+
         (number(c.variacaoCapitalInformado)?'<div class="of-history-day-detail">Diferença do capital informado pelo banco: '+signed(c.variacaoCapitalInformado)+'</div>':'')+
         (c.diasSemObservacao>0?'<div class="of-history-day-detail">Intervalo com '+c.diasSemObservacao+' dia(s) sem coleta</div>':'')+'</div>';
     }).join('');
     return '<details class="of-history-card"><summary><div class="of-history-summary"><span>'+esc(h.instituicao||'Instituição')+' · '+rows.length+' registro(s)</span><b>'+esc(name)+'</b><strong>'+money(last.saldo)+'</strong><small>'+dt(rows[0].data)+' — '+dt(last.data)+'</small></div><span class="of-history-arrow">⌄</span></summary>'+
-      '<div class="of-history-content">'+graph+'<div class="of-history-kpis"><div><small>Variação real de saldo</small><b>'+signed(cmp.variacaoSaldo)+'</b></div><div><small>Rendimento estimado*</small><b>'+signed(cmp.rendimentoEstimadoBruto)+'</b></div><div><small>Possível aporte / resgate*</small><b>'+signed(cmp.movimentacaoPossivelAposEstimativa)+'</b></div></div>'+
+      '<div class="of-history-content">'+graph+'<div class="of-history-kpis"><div><small>Variação real de saldo</small><b>'+signed(cmp.variacaoSaldo)+'</b></div><div><small>'+(cmp.fonteRendimentoUtilizada==='variacao_rendimento_informado'?'Rendimento informado':'Rendimento estimado*')+'</small><b>'+signed(cmp.rendimentoUtilizadoNoCalculo??cmp.rendimentoEstimadoBruto)+'</b></div><div><small>Possível aporte / resgate*</small><b>'+signed(cmp.movimentacaoPossivelAposEstimativa)+'</b></div></div>'+
       (number(cmp.variacaoCapitalInformado)?'<p class="of-history-muted">Capital original informado: variação '+signed(cmp.variacaoCapitalInformado)+'. Isso não comprova uma transferência.</p>':'')+
-      '<p class="of-history-muted">*Estimativa bruta, não é extrato do Nubank. Sem lucro ou aporte confirmado; impostos, feriados e atrasos da Pluggy podem alterar os resultados.'+(prev?' Última comparação: '+dt(prev.data)+'.':'')+'</p>'+
+      '<p class="of-history-muted">*Se estimado, o rendimento é bruto e aproximado. Mesmo com lucro informado, a diferença de saldos não comprova aportes ou resgates. Sem lucro ou aporte confirmado; impostos, feriados e atrasos da Pluggy podem alterar os resultados.'+(prev?' Última comparação: '+dt(prev.data)+'.':'')+'</p>'+
       '<div class="of-history-days"><h4>Últimas observações</h4>'+timeline+'</div></div></details>';
   }).join('')||'<p class="of-history-muted">Nenhuma posição válida no histórico.</p>';
 }
@@ -4800,10 +4800,10 @@ async function iniciar(){
 }
 
 /* ---------- versão do app ----------
-   A publicação troca 7028b9450959 pelo commit e grava versao.txt ao lado. Se o celular está com uma
+   A publicação troca 01ad1d501323 pelo commit e grava versao.txt ao lado. Se o celular está com uma
    versão velha na memória (ou no cache), o app recarrega com ?v=<nova> no endereço, o que obriga o
    navegador a baixar index.html, motor.js e sync.js de novo. Uma tentativa por versão. */
-const APP_VERSAO = '7028b9450959';
+const APP_VERSAO = '01ad1d501323';
 async function conferirVersaoDoApp(){
   if(APP_VERSAO.startsWith('__') || MODO_LOCAL) return;
   try{
