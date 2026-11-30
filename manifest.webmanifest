@@ -1,0 +1,39 @@
+{
+  "id": "/minha-vida-financeira-app/",
+  "name": "Million — Controle Financeiro",
+  "short_name": "Million",
+  "description": "Organize seu dinheiro com clareza: contas, investimentos, metas e planejamento financeiro em um só lugar.",
+  "lang": "pt-BR",
+  "start_url": "/minha-vida-financeira-app/",
+  "scope": "/minha-vida-financeira-app/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#18181B",
+  "theme_color": "#18181B",
+  "icons": [
+    {
+      "src": "assets/million-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/million-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/million-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "assets/million-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
