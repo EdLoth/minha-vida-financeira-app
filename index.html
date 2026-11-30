@@ -1597,8 +1597,10 @@
 .of-chart-position-label select:focus-visible{border-color:#57d8cf}
 @media(max-width:640px){.of-chart-position-label{width:100%;justify-content:space-between}.of-chart-position-label select{flex:1;max-width:240px}}
 
+
+.of-chart-secondary{font-size:11px;color:var(--ink-dim);margin-top:-3px;margin-bottom:10px}
 </style>
-<link rel="stylesheet" href="rebrand.css?v=8257fc7f2994">
+<link rel="stylesheet" href="rebrand.css?v=2d229b53b997">
 </head>
 <body>
 <div class="portao" id="portao">
@@ -1828,9 +1830,9 @@
     </div>
   </form>
 </div>
-<script src="motor.js?v=8257fc7f2994"></script>
-<script src="sync.js?v=8257fc7f2994"></script>
-<script src="inteligencia.js?v=8257fc7f2994"></script>
+<script src="motor.js?v=2d229b53b997"></script>
+<script src="sync.js?v=2d229b53b997"></script>
+<script src="inteligencia.js?v=2d229b53b997"></script>
 <script>
 /* =========================================================================
    DADOS — tudo vem de data/financas.json, no repositório privado (lido e
@@ -2007,22 +2009,25 @@ function renderOpenFinanceGraph(history, invest){
     }
     return d;
   }
-  const line=smooth(pts), area=pts.length>1?line+' L'+lastPoint.x+' '+(H-B)+' L'+first.x+' '+(H-B)+' Z':'';
+  // Dois pontos conhecidos: não há observações diárias intermediárias.
+  const line=pts.length===2?'M'+first.x.toFixed(2)+' '+first.y.toFixed(2)+' L'+lastPoint.x.toFixed(2)+' '+lastPoint.y.toFixed(2):smooth(pts);
+  const area=pts.length>1?line+' L'+lastPoint.x+' '+(H-B)+' L'+first.x+' '+(H-B)+' Z':'';
   const change=pts.length>1?lastPoint.value-first.value:null;
-  const chip=change==null?'Aguardando mais registros':((change>=0?'+':'')+money(change)+' desde '+(pts[0].tipo==='aporte_confirmado'?'o aporte confirmado':'a primeira observação')+' no período');
+  const chip=change==null?'Aguardando mais registros':(pts[0].tipo==='aporte_confirmado'?'Diferença desde o aporte: ':'Variação observada: ')+(change>0?'+':'')+money(change);
   const svg='<svg class="of-graph" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Evolução real dos investimentos: '+escOf(money(lastPoint.value))+'">'+
     '<defs><linearGradient id="ofGraphGradient" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#36D7DB" stop-opacity=".26"/><stop offset="100%" stop-color="#36D7DB" stop-opacity="0"/></linearGradient><filter id="ofGraphGlow" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="5"/></filter></defs>'+
     [0.25,0.5,0.75].map(n=>'<path class="of-graph-grid" d="M'+L+' '+(T+(H-T-B)*n)+' H'+(W-R)+'"/>').join('')+
     (area?'<path fill="url(#ofGraphGradient)" d="'+area+'"/>':'')+
     (line?'<path class="of-graph-glow" d="'+line+'" filter="url(#ofGraphGlow)"/><path class="of-graph-line" d="'+line+'"/>':'')+
+    (first.tipo==='aporte_confirmado'?'<circle cx="'+first.x+'" cy="'+first.y+'" r="8" fill="#EDAA5F" fill-opacity=".2"/><circle cx="'+first.x+'" cy="'+first.y+'" r="4.5" fill="#F3BC76"/>':'')+
     '<circle class="of-current-halo" cx="'+lastPoint.x+'" cy="'+lastPoint.y+'" r="10"/><circle class="of-current-dot" cx="'+lastPoint.x+'" cy="'+lastPoint.y+'" r="4.5"/>'+
     '<line class="of-crosshair" x1="0" x2="0" y1="'+T+'" y2="'+(H-B)+'" visibility="hidden"/><circle class="of-active-dot" cx="0" cy="0" r="6" visibility="hidden"/>'+
     pts.map((p,i)=>'<circle data-of-point="'+i+'" tabindex="0" role="button" aria-label="'+escOf(p.date)+' '+escOf(money(p.value))+'" cx="'+p.x+'" cy="'+p.y+'" r="14" fill="transparent"/>').join('')+
     '</svg>';
-  root.innerHTML=toolbar+'<div class="of-chart-meta"><strong>'+money(lastPoint.value)+'</strong><span class="of-chart-change">'+escOf(chip)+'</span></div>'+
+  root.innerHTML=toolbar+'<div class="of-chart-meta"><strong>'+money(lastPoint.value)+'</strong><span class="of-chart-change">'+escOf(chip)+'</span></div>'+(active?'<div class="of-chart-secondary">Investimento selecionado · Patrimônio total atual: '+money(invest.reduce((sum,p)=>sum+(Number(p.valor)||0),0))+'</div>':'')+
     '<div class="of-chart-interactive">'+svg+'<div class="of-chart-tooltip" hidden></div></div>'+
     '<div class="of-graph-labels"><span>'+escOf(actual[0].data.split('-').reverse().join('/'))+'</span><span>'+escOf(last.date||last.data.split('-').reverse().join('/'))+'</span></div>'+
-    '<p class="of-chart-caption">'+(active?'Investimento individual. ':'Patrimônio consolidado. ')+(confirmed.length?'O ponto de '+escOf(confirmed[0].data.split('-').reverse().join('/'))+' é o aporte inicial de '+money(confirmed[0].valor)+' confirmado pelo titular, não um extrato diário. ':'')+'Os demais pontos são saldos observados. Não há valores inventados entre as datas. '+(hist.length===1?'A curva aparece com registros de datas diferentes.':'')+'</p>';
+    '<p class="of-chart-caption">'+(active?'Investimento individual. ':'Patrimônio consolidado. ')+(confirmed.length?'O ponto de '+escOf(confirmed[0].data.split('-').reverse().join('/'))+' é o aporte inicial de '+money(confirmed[0].valor)+' confirmado pelo titular, não um extrato diário. ':'')+'Os demais pontos são saldos observados. O traço entre datas conhecidas é apenas visual, não representa saldos intermediários medidos. A diferença do aporte para o saldo não comprova lucro líquido. '+(hist.length===1?'A curva aparece com registros de datas diferentes.':'')+'</p>';
   const canvas=root.querySelector('.of-chart-interactive'),chart=root.querySelector('svg');
   const cross=root.querySelector('.of-crosshair'),dot=root.querySelector('.of-active-dot'),tip=root.querySelector('.of-chart-tooltip');
   function focus(index){
@@ -4826,10 +4831,10 @@ async function iniciar(){
 }
 
 /* ---------- versão do app ----------
-   A publicação troca 8257fc7f2994 pelo commit e grava versao.txt ao lado. Se o celular está com uma
+   A publicação troca 2d229b53b997 pelo commit e grava versao.txt ao lado. Se o celular está com uma
    versão velha na memória (ou no cache), o app recarrega com ?v=<nova> no endereço, o que obriga o
    navegador a baixar index.html, motor.js e sync.js de novo. Uma tentativa por versão. */
-const APP_VERSAO = '8257fc7f2994';
+const APP_VERSAO = '2d229b53b997';
 async function conferirVersaoDoApp(){
   if(APP_VERSAO.startsWith('__') || MODO_LOCAL) return;
   try{
