@@ -25,7 +25,35 @@
 })();
 </script>
 <meta name="robots" content="noindex, nofollow">
-<title>Million · Controle financeiro</title>
+<title>Million — Seu dinheiro, sob controle</title>
+<meta name="description" content="Planeje com clareza. Acompanhe suas contas, investimentos, metas e a evolução do seu dinheiro em um só lugar.">
+<meta name="application-name" content="Million">
+<meta name="color-scheme" content="dark light">
+<link rel="canonical" href="https://edloth.github.io/minha-vida-financeira-app/">
+<link rel="icon" type="image/svg+xml" href="assets/million-icon.svg">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Million">
+<meta name="mobile-web-app-capable" content="yes">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Million">
+<meta property="og:title" content="Million — Seu dinheiro, sob controle">
+<meta property="og:description" content="Seu painel financeiro para organizar contas, investimentos, metas e acompanhar sua evolução. Tudo no seu ritmo.">
+<meta property="og:url" content="https://edloth.github.io/minha-vida-financeira-app/">
+<meta property="og:image" content="https://edloth.github.io/minha-vida-financeira-app/assets/million-share.jpg">
+<meta property="og:image:secure_url" content="https://edloth.github.io/minha-vida-financeira-app/assets/million-share.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Million — Seu dinheiro, sob controle. Identidade visual roxa e dourada.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Million — Seu dinheiro, sob controle">
+<meta name="twitter:description" content="Contas, investimentos e metas num painel financeiro feito para você.">
+<meta name="twitter:image" content="https://edloth.github.io/minha-vida-financeira-app/assets/million-share.jpg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700;750;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>
   html{ background:#18181B; }
@@ -1528,7 +1556,7 @@
 @media(prefers-reduced-motion:reduce){.marca-ico,.summary-kpi{transition:none}}
 
 </style>
-<link rel="stylesheet" href="rebrand.css?v=82242f55fae8">
+<link rel="stylesheet" href="rebrand.css?v=bbb6026669c0">
 </head>
 <body>
 <div class="portao" id="portao">
@@ -1754,9 +1782,9 @@
     </div>
   </form>
 </div>
-<script src="motor.js?v=82242f55fae8"></script>
-<script src="sync.js?v=82242f55fae8"></script>
-<script src="inteligencia.js?v=82242f55fae8"></script>
+<script src="motor.js?v=bbb6026669c0"></script>
+<script src="sync.js?v=bbb6026669c0"></script>
+<script src="inteligencia.js?v=bbb6026669c0"></script>
 <script>
 /* =========================================================================
    DADOS — tudo vem de data/financas.json, no repositório privado (lido e
@@ -4691,10 +4719,10 @@ async function iniciar(){
 }
 
 /* ---------- versão do app ----------
-   A publicação troca 82242f55fae8 pelo commit e grava versao.txt ao lado. Se o celular está com uma
+   A publicação troca bbb6026669c0 pelo commit e grava versao.txt ao lado. Se o celular está com uma
    versão velha na memória (ou no cache), o app recarrega com ?v=<nova> no endereço, o que obriga o
    navegador a baixar index.html, motor.js e sync.js de novo. Uma tentativa por versão. */
-const APP_VERSAO = '82242f55fae8';
+const APP_VERSAO = 'bbb6026669c0';
 async function conferirVersaoDoApp(){
   if(APP_VERSAO.startsWith('__') || MODO_LOCAL) return;
   try{
@@ -4715,6 +4743,16 @@ conferirVersaoDoApp();
 window.addEventListener('pagehide', ()=>{ if(SYNC && SYNC.pendente) SYNC.salvarAgora(); });
 
 iniciar();
+</script>
+<script>
+/* PWA: registra o worker no escopo do Million, sem armazenar dados privados. */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', {scope:'./'}).catch(() => {
+      // A instalação no navegador não deve impedir o uso do painel.
+    });
+  });
+}
 </script>
 </body>
 </html>
