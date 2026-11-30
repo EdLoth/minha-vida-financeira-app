@@ -821,6 +821,43 @@
   .sheet-topo h2{ font-family:'Fraunces',Georgia,serif; font-size:18px; font-weight:700; margin:3px 0 0; color:var(--ink); line-height:1.25; overflow-wrap:anywhere; }
   .sheet-x{ background:var(--bg-card2); border:none; color:var(--ink-dim); width:32px; height:32px; border-radius:10px; cursor:pointer; font-size:14px; flex-shrink:0; }
   .sheet-x:hover{ color:var(--ink); }
+  /* Summary KPI — mesma estrutura visual em todas as telas. */
+  .summary-kpi{padding:17px 18px;min-width:0;min-height:112px;box-sizing:border-box;border-radius:16px;display:flex;flex-direction:column;justify-content:center;box-shadow:var(--shadow-sm)}
+  .summary-kpi-heading{display:flex;align-items:center;gap:13px;min-width:0}
+  .summary-kpi-icon{width:42px;height:42px;box-sizing:border-box;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:color-mix(in srgb,var(--summary-accent) 14%,transparent);color:var(--summary-accent)}
+  .summary-kpi-icon svg{width:21px;height:21px;display:block}
+  .summary-kpi-body{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+  .summary-kpi-label{font:600 10.5px 'Work Sans',sans-serif;letter-spacing:.055em;text-transform:uppercase;color:var(--ink-faint)}
+  .summary-kpi-value{font:700 21px 'IBM Plex Mono',monospace;color:var(--ink);line-height:1.2;letter-spacing:-.025em;overflow-wrap:anywhere}
+  .summary-kpi-value.negative{color:var(--rust)}
+  .summary-kpi-description,.summary-kpi-detail{font:500 11px 'Work Sans',sans-serif;color:var(--ink-faint);line-height:1.5}
+  .summary-kpi-description .bvariation{display:inline-flex;gap:4px;align-items:center}
+  .summary-kpi-description .bvariation.good{color:var(--teal)}
+  .summary-kpi-description .bvariation.bad{color:var(--rust)}
+  .summary-kpi-detail b{font-family:'IBM Plex Mono',monospace;color:var(--ink-dim)}
+  .summary-kpi-extra{display:flex;flex-direction:column;align-items:flex-start}
+  .summary-kpi-extra .bflag{margin:3px 0 0}
+  .summary-kpi-spark:empty{display:none}
+  .summary-kpi-spark:not(:empty){width:100%}
+  .badges .summary-kpi,.pendencias-mes .summary-kpi{margin:0;min-width:0}
+  .pendencias-mes .summary-kpi{min-height:108px}
+  .dkpis .summary-kpi{min-height:112px}
+  @media(max-width:600px){.summary-kpi{padding:13px;min-height:98px}.summary-kpi-heading{gap:9px}.summary-kpi-icon{width:35px;height:35px}.summary-kpi-value{font-size:17px}}
+  .summary-feature{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px;margin-bottom:16px;align-items:stretch}
+  .summary-feature>.summary-kpi{min-height:142px}
+  .summary-feature-detail{background:var(--bg-card);border:1px solid var(--line);border-radius:16px;padding:16px 20px;min-width:0;display:flex;flex-direction:column;justify-content:center}
+  .summary-feature-detail .conta-l{color:var(--ink-dim);border-color:var(--line)}
+  .summary-feature-detail .conta-l b{color:var(--ink)}
+  .summary-feature-detail .conta-l.total{color:var(--ink);border-color:var(--line)}
+  .summary-feature-detail .conta-l small{color:var(--ink-faint)}
+  .summary-feature-detail .meter-top,.summary-feature-detail .meter-falta{color:var(--ink-dim)}
+  .summary-feature-detail .meter-top b{color:var(--ink)}
+  .summary-feature-detail .meter-bar{background:var(--bg-card2)}
+  .summary-feature-detail .hero-invest{border:0;border-top:1px solid var(--line);padding:10px 0 0;margin-top:12px;display:flex;gap:14px;align-items:center}
+  .summary-feature-detail .hero-label{color:var(--ink-faint)}
+  .summary-feature-detail .hi-val{color:var(--ink)}
+  .summary-feature-detail .hi-sub{color:var(--teal)}
+  @media(max-width:879px){.summary-feature{grid-template-columns:1fr}}
   /* O checklist é uma lista fixa, sem interação de abrir/fechar. */
   #accChecklist>.acc-head{display:none!important}
   #accChecklist>.acc-corpo{display:block!important;padding-top:0}
@@ -1416,7 +1453,7 @@
 @media(max-width:580px){.fi-card{padding:15px}.fi-kpis{gap:8px}.fi-kpis>div{padding:9px}.fi-kpis strong{font-size:14px}.fi-goal-form{display:grid;grid-template-columns:1fr 1fr}.fi-goal-form input:first-child{grid-column:1/-1}.fi-goal-form .fi-button{grid-column:1/-1}.fi-card-line{flex-wrap:wrap}}
 
 </style>
-<link rel="stylesheet" href="rebrand.css?v=0ca401804186">
+<link rel="stylesheet" href="rebrand.css?v=973ee4555987">
 </head>
 <body>
 <div class="portao" id="portao">
@@ -1641,9 +1678,9 @@
     </div>
   </form>
 </div>
-<script src="motor.js?v=0ca401804186"></script>
-<script src="sync.js?v=0ca401804186"></script>
-<script src="inteligencia.js?v=0ca401804186"></script>
+<script src="motor.js?v=973ee4555987"></script>
+<script src="sync.js?v=973ee4555987"></script>
+<script src="inteligencia.js?v=973ee4555987"></script>
 <script>
 /* =========================================================================
    DADOS — tudo vem de data/financas.json, no repositório privado (lido e
@@ -2060,6 +2097,19 @@ function variacaoMesHtml(atual,anterior,despesa=false){
  return '<span class="bvariation '+(favoravel?'good':'bad')+'" title="Variação percentual em relação ao mês anterior">'+
    '<strong>'+str+'</strong><span> vs. mês anterior</span></span>';
 }
+/* Componente único dos KPIs financeiros: Dashboard, Meu Mês e pendências. */
+function summaryKpi({label,value,icon=ICO.wallet,color='var(--ink-dim)',description='',detail='',extra='',negative=false,variant='',title='',spark=''}) {
+  return `<div class="summary-kpi dpanel ${variant}" style="--summary-accent:${color}"${title?` title="${esc(title)}"`:''}>
+    <div class="summary-kpi-heading"><span class="summary-kpi-icon" aria-hidden="true">${icon}</span><div class="summary-kpi-body">
+      <span class="summary-kpi-label">${esc(label)}</span>
+      <strong class="summary-kpi-value ${negative?'negative':''}">${value}</strong>
+      ${description?`<div class="summary-kpi-description">${description}</div>`:''}
+      ${extra?`<div class="summary-kpi-extra">${extra}</div>`:''}
+      ${detail?`<div class="summary-kpi-detail">${detail}</div>`:''}
+      ${spark?`<div class="summary-kpi-spark">${spark}</div>`:''}
+    </div></div>
+  </div>`;
+}
 function renderConfirmar(){
   const m = months[mesAtualIdx];
   const d = data[m];
@@ -2103,20 +2153,21 @@ function renderConfirmar(){
     const restante = divMes.restanteAvulsos, restanteReal = divMes.restanteAvulsosReal;
     const mesNome = m.split('/')[0];
     const flag = (rotulo, v, neg) => `<span class="bflag ${neg?'neg':''}" title="${rotulo}">previsto <b>${brl(v)}</b></span>`;
-    cardsDivisao = `
-    <div class="badge investido" title="Investimento já marcado como transferido, desde o começo">${ICO.invest}<div class="btext"><span class="blabel">Saldo investido</span><span class="bval">${brl(SD.investidoPago)}</span>${flag(`Quanto deveria estar investido até o fim de ${m}, somando todos os meses, se tudo for transferido`, SD.investidoPrevisto)}<span class="bsub">${subTransf(SD.investidoMes, faltaInv)}</span></div></div>
-    <div class="badge reserva" title="Reserva de emergência e sobra do auxílio já marcadas como transferidas, desde o começo">${ICO.escudo}<div class="btext"><span class="blabel">Saldo reserva</span><span class="bval">${brl(SD.reservaPago)}</span>${flag(`Quanto deveria estar na reserva até o fim de ${m}, somando todos os meses, se tudo for transferido`, SD.reservaPrevisto)}<span class="bsub">${subTransf(SD.reservaMes, faltaRes)}</span></div></div>
-    <div class="badge avulso ${restanteReal<0?'neg':''}" title="Quanto do auxílio pessoal ainda dá para usar agora: valor do mês menos o que já foi pago">${ICO.sacola}<div class="btext"><span class="blabel">Auxílio pessoal</span><span class="bval">${brl(restanteReal)}</span>${flag(`O que sobra do auxílio no fim do mês se tudo o que foi lançado for pago (vai para ${destResto(mesAtualIdx)})`, restante, restante<0)}<span class="bsub">pago <b>${brl(divMes.gastoAvulsosPago)}</b> · lançado ${brl(divMes.gastoAvulsos)} de ${brl(divMes.orcamentoAvulsos)}</span></div></div>`;
+    cardsDivisao = [
+      summaryKpi({label:'Saldo investido',icon:ICO.invest,color:'var(--cx-inv)',value:brl(SD.investidoPago),extra:flag(`Quanto deveria estar investido até o fim de ${m}, somando todos os meses, se tudo for transferido`,SD.investidoPrevisto),detail:subTransf(SD.investidoMes,faltaInv),title:'Investimento já marcado como transferido, desde o começo'}),
+      summaryKpi({label:'Saldo reserva',icon:ICO.escudo,color:'var(--cx-res)',value:brl(SD.reservaPago),extra:flag(`Quanto deveria estar na reserva até o fim de ${m}, somando todos os meses, se tudo for transferido`,SD.reservaPrevisto),detail:subTransf(SD.reservaMes,faltaRes),title:'Reserva de emergência e sobra do auxílio já marcadas como transferidas'}),
+      summaryKpi({label:'Auxílio pessoal',icon:ICO.sacola,color:'var(--ink)',value:brl(restanteReal),negative:restanteReal<0,extra:flag(`O que sobra do auxílio no fim do mês se tudo o que foi lançado for pago (vai para ${destResto(mesAtualIdx)})`,restante,restante<0),detail:`pago <b>${brl(divMes.gastoAvulsosPago)}</b> · lançado ${brl(divMes.gastoAvulsos)} de ${brl(divMes.orcamentoAvulsos)}`,title:'Quanto do auxílio pessoal ainda dá para usar agora'})
+    ].join('');
   }
   // Sete indicadores: distribuir 4 na primeira linha e 3 na segunda, sem lacunas.
   document.getElementById('confBadges').classList.toggle('sete', comSobra);
-  document.getElementById('confBadges').innerHTML = `
-    <div class="badge receitas">${ICO.up}<div class="btext"><span class="blabel">Receitas do mês</span><span class="bval">${brl(receitaDisplay)}</span>${variacaoMesHtml(receitaDisplay,receitaPrev,false)}</div></div>
-    <div class="badge despesas" title="Só o que você gasta: não conta investimento, reserva e sobra do auxílio">${ICO.down}<div class="btext"><span class="blabel">Despesas do mês</span><span class="bval">${brl(despesaReal)}</span>${variacaoMesHtml(despesaReal,despesaRealPrev,true)}${paraInvestir>0.004?`<span class="bsub">+ <b>${brl(paraInvestir)}</b> para investir e reservar</span>`:''}</div></div>
-    <div class="badge saldo-com ${saldoMes<0?'neg':''}" title="Receitas menos despesas, antes de investir, reservar e usar o auxílio pessoal">${ICO.wallet}<div class="btext"><span class="blabel">Saldo do mês</span><span class="bval">${brl(saldoMes)}</span>${variacaoMesHtml(saldoMes,saldoMesPrev,false)}${comSobra?'<span class="bsub">antes de investir e reservar</span>':''}</div></div>
-    ${cardsDivisao}
-    <div class="badge cumulativo">${ICO.stack}<div class="btext"><span class="blabel">Cumulativo</span><span class="bval">${brl(cumulativoDisplay)}</span>${variacaoMesHtml(cumulativoDisplay,cumulativoPrev,false)}</div></div>
-  `;
+  document.getElementById('confBadges').innerHTML = [
+    summaryKpi({label:'Receitas do mês',icon:ICO.up,color:'var(--dv-rec)',value:brl(receitaDisplay),description:variacaoMesHtml(receitaDisplay,receitaPrev,false)}),
+    summaryKpi({label:'Despesas do mês',icon:ICO.down,color:'var(--dv-desp)',value:brl(despesaReal),description:variacaoMesHtml(despesaReal,despesaRealPrev,true),detail:paraInvestir>0.004?`+ <b>${brl(paraInvestir)}</b> para investir e reservar`:'',title:'Só o que você gasta: não conta investimento, reserva e sobra do auxílio'}),
+    summaryKpi({label:'Saldo do mês',icon:ICO.wallet,color:'var(--teal)',value:brl(saldoMes),negative:saldoMes<0,description:variacaoMesHtml(saldoMes,saldoMesPrev,false),detail:comSobra?'antes de investir e reservar':''}),
+    cardsDivisao,
+    summaryKpi({label:'Cumulativo',icon:ICO.stack,color:'var(--ink-dim)',value:brl(cumulativoDisplay),negative:cumulativoDisplay<0,description:variacaoMesHtml(cumulativoDisplay,cumulativoPrev,false)})
+  ].join('');
 
   // Contas a pagar não incluem transferências automáticas para investir ou reservar.
   // Esses aportes já são apresentados separadamente nos cards correspondentes.
@@ -2127,9 +2178,10 @@ function renderConfirmar(){
   const contasPagas = reais2(contasReais.filter(i => i.confirmado).reduce((soma, i) => soma + i.valor, 0));
   const contasPendentes = reais2(contasReais.filter(i => !i.confirmado).reduce((soma, i) => soma + i.valor, 0));
   const pendencias = document.getElementById('confPendencias');
-  pendencias.innerHTML = `
-    <div class="pendencia-mes receber">${ICO.up}<span><small>Falta receber</small><strong>${brl(Math.max(0,T.faltaReceber))}</strong><em>Recebido ${brl(T.recebido)} de ${brl(T.receitas)}</em></span></div>
-    <div class="pendencia-mes pagar">${ICO.down}<span><small>Falta pagar</small><strong>${brl(contasPendentes)}</strong><em>Pago ${brl(contasPagas)} de ${brl(totalContasReais)}</em></span></div>`;
+  pendencias.innerHTML = [
+    summaryKpi({label:'Falta receber',icon:ICO.up,color:'var(--dv-rec)',value:brl(Math.max(0,T.faltaReceber)),detail:`Recebido ${brl(T.recebido)} de ${brl(T.receitas)}`}),
+    summaryKpi({label:'Falta pagar',icon:ICO.down,color:'var(--dv-desp)',value:brl(contasPendentes),detail:`Pago ${brl(contasPagas)} de ${brl(totalContasReais)}`})
+  ].join('');
   renderChecklist(m, V);
   aplicarAcordeao();
 }
@@ -2906,7 +2958,7 @@ function renderDashboard(){
   const cRec = corVar('--dv-rec'), cDesp = corVar('--dv-desp'), cInv = corVar('--cx-inv'), cRes = corVar('--cx-res');
 
   const iconesKpi={Receitas:ICO.up,Despesas:ICO.down,'Saldo do mês':ICO.wallet,Acumulado:ICO.stack};
-  const kpi = (rot, cor, val, lin, spark, neg) => `<div class="dpanel dkpi"><div class="dkpi-top"><span class="dkpi-icon" style="--dkpi-icon-color:${cor}">${iconesKpi[rot]||ICO.wallet}</span><div class="rot">${rot}</div></div><div class="val ${neg?'neg':''}">${val}</div><div class="lin">${lin}</div><div class="spark">${spark}</div></div>`;
+  const kpi = (rot, cor, val, lin, spark, neg) => summaryKpi({label:rot,color:cor,value:val,icon:iconesKpi[rot]||ICO.wallet,description:lin,negative:neg,spark});
   const kpis = [
     kpi('Receitas', cRec, brl(T.receitas), `recebido ${brl(T.recebido)}`, '', false),
     kpi('Despesas', cDesp, brl(T.despesasReais), 'sem aportes e reserva', '', false),
@@ -3657,12 +3709,9 @@ function renderInvestimentos(){
   const detalheColocado = (t.saldoInicial>0 && t.aportado>0) ? `<small>${brl(t.saldoInicial)} já guardados + ${brl(t.aportado)} em aportes</small>`
     : (t.saldoInicial>0 ? '<small>dinheiro que já estava guardado</small>' : '');
   resumo.innerHTML = `
-    <div class="hero inv">
-      <div class="hero-main">
-        <div class="hero-label">Total investido</div>
-        <div class="hero-val ${t.saldo<0?'neg':''}">${brl(t.saldo)}</div>
-        <div class="hero-sub">${abertos} ${abertos===1?'investimento':'investimentos'}${ultima?` · última movimentação em ${dataBr(ultima)}`:' · nenhuma movimentação ainda'}</div>
-      </div>
+    <div class="summary-feature">
+      ${summaryKpi({label:'Total investido',icon:ICO.invest,color:'var(--cx-inv)',value:brl(t.saldo),negative:t.saldo<0,detail:`${abertos} ${abertos===1?'investimento':'investimentos'}${ultima?` · última movimentação em ${dataBr(ultima)}`:' · nenhuma movimentação ainda'}`})}
+      <div class="summary-feature-detail">
       <div class="conta" aria-label="Como o total é formado">
         <div class="conta-l"><span>Você colocou${detalheColocado}</span><b>${brl(colocado)}</b></div>
         <div class="conta-l"><span>Resgatou</span><b>${t.resgatado>0?'− ':''}${brl(t.resgatado)}</b></div>
@@ -3935,12 +3984,9 @@ function renderAssinaturas(){
   const temLimite = s.cartao.limite!=null;
   const pct = temLimite ? pctDe(s.total, s.cartao.limite) : 0;
   cartaoEl.innerHTML = `
-    <div class="hero">
-      <div class="hero-main">
-        <div class="hero-label">Assinaturas por mês</div>
-        <div class="hero-val ${temLimite && s.livre<0?'neg':''}">${brl(s.total)}</div>
-        <div class="hero-sub">${n} ${n===1?'assinatura':'assinaturas'} no ${esc(nomeCartao)}${temLimite?` · limite <b>${brl(s.cartao.limite)}</b>`:''}</div>
-      </div>
+    <div class="summary-feature">
+      ${summaryKpi({label:'Assinaturas por mês',icon:ICO.wallet,color:'var(--dv-desp)',value:brl(s.total),negative:temLimite && s.livre<0,detail:`${n} ${n===1?'assinatura':'assinaturas'} no ${esc(nomeCartao)}${temLimite?` · limite ${brl(s.cartao.limite)}`:''}`})}
+      <div class="summary-feature-detail">
       ${temLimite ? `<div class="hero-meters">
         <div class="meter ${s.livre<0?'pag':'rec'}">
           <div class="meter-top"><span>Usado do limite</span><b>${pct.toFixed(0)}%</b></div>
@@ -3949,6 +3995,7 @@ function renderAssinaturas(){
         </div>
       </div>` : ''}
       <button type="button" class="hero-invest" data-ass="cartao"><div class="hero-label">Cartão</div><div class="hi-val">${esc(nomeCartao)}</div><div class="hi-sub">${temLimite?'Editar limite':'Definir limite'} ›</div></button>
+      </div>
     </div>`;
 
   lista.innerHTML = n ? `<div class="ass-card">${s.itens.map(it=>{
@@ -4501,10 +4548,10 @@ async function iniciar(){
 }
 
 /* ---------- versão do app ----------
-   A publicação troca 0ca401804186 pelo commit e grava versao.txt ao lado. Se o celular está com uma
+   A publicação troca 973ee4555987 pelo commit e grava versao.txt ao lado. Se o celular está com uma
    versão velha na memória (ou no cache), o app recarrega com ?v=<nova> no endereço, o que obriga o
    navegador a baixar index.html, motor.js e sync.js de novo. Uma tentativa por versão. */
-const APP_VERSAO = '0ca401804186';
+const APP_VERSAO = '973ee4555987';
 async function conferirVersaoDoApp(){
   if(APP_VERSAO.startsWith('__') || MODO_LOCAL) return;
   try{
