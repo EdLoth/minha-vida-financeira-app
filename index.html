@@ -1599,8 +1599,23 @@
 
 
 .of-chart-secondary{font-size:11px;color:var(--ink-dim);margin-top:-3px;margin-bottom:10px}
+
+/* Observed vs planned: independent colors, clean solid curves. */
+.of-graph-future{fill:none;stroke:#FFA358;stroke-width:3.3;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.of-future-dot{fill:#FFB16A;stroke:#5B3423;stroke-width:2}
+.of-chart-legend-premium{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin:9px 0 14px;font:650 11px 'Inter',sans-serif;color:#AFC1C6}
+.of-legend-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.of-legend-dot.real{background:#3DD4D6}.of-legend-dot.forecast{background:#FFA358}
+.of-forecast-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:13px 0}
+.of-forecast-summary>div{min-width:0;border:1px solid #31505A;border-radius:12px;background:#10252D;padding:12px}
+.of-forecast-summary small{font:550 10px 'Inter',sans-serif;color:#A4B9BD;display:block}
+.of-forecast-summary strong{font:750 clamp(13px,2.6vw,20px) 'IBM Plex Mono',monospace;color:#F2FAFB;display:block;margin-top:7px;overflow-wrap:anywhere}
+.of-chart-tooltip{gap:4px}
+.of-chart-tooltip span{font:500 10px 'Inter',sans-serif;color:#B3D2D2}
+@media(max-width:640px){.of-forecast-summary{grid-template-columns:1fr 1fr}.of-forecast-summary>div:first-child{grid-column:1/-1}.of-forecast-summary strong{font-size:17px}}
+
 </style>
-<link rel="stylesheet" href="rebrand.css?v=2d229b53b997">
+<link rel="stylesheet" href="rebrand.css?v=055196073ed7">
 </head>
 <body>
 <div class="portao" id="portao">
@@ -1830,9 +1845,9 @@
     </div>
   </form>
 </div>
-<script src="motor.js?v=2d229b53b997"></script>
-<script src="sync.js?v=2d229b53b997"></script>
-<script src="inteligencia.js?v=2d229b53b997"></script>
+<script src="motor.js?v=055196073ed7"></script>
+<script src="sync.js?v=055196073ed7"></script>
+<script src="inteligencia.js?v=055196073ed7"></script>
 <script>
 /* =========================================================================
    DADOS — tudo vem de data/financas.json, no repositório privado (lido e
@@ -1959,97 +1974,166 @@ document.getElementById('mesProximo').addEventListener('click', ()=>{
 /* Interactive Open Finance chart: observed snapshots vs simulated future.
  * One snapshot is one observation; historical earnings are never invented.
  */
-let openFinanceRange='all';
-let openFinanceSelectedPosition=null; // null: escolhe a aplicação confirmada, 'total': somatório observado
-let openFinanceShowForecast=false; // gráfico principal mostra somente dados efetivamente observados
+let openFinanceRange='d90';
+let openFinanceSelectedPosition='total'; // o planejamento de investimento + reserva pertence ao patrimônio total
+let openFinanceShowForecast=true;
+/* Projeção a partir do último retrato bancário. Nunca escreve no histórico real.
+   Aportes vêm do motor financeiro (datas/valores de Investimento e Reserva).
+   Taxa usada é uma hipótese constante para o CDI, não promessa de retorno. */
+function projetarOpenFinance(dataInicial, saldoInicial, investimentoAtivo){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(dataInicial)||!Number.isFinite(saldoInicial))return [];
+  const comeco=new Date(dataInicial+'T12:00:00Z');
+  const limite=new Date(comeco);limite.setUTCFullYear(limite.getUTCFullYear()+1);
+  const toIso=d=>d.toISOString().slice(0,10);
+  const dataLimite=toIso(limite);
+  const parametros=DADOS?.parametros?.investimentos||{};
+  const anual=Number(parametros.juros?.cdiAnual??parametros.cdiAnualPercent);
+  const cdiValido=Number.isFinite(anual)&&anual>=0&&anual<=50;
+  const multiplicador=investimentoAtivo&&String(investimentoAtivo.tipoTaxa||'').toUpperCase().includes('CDI')&&Number.isFinite(Number(investimentoAtivo.taxa))?Number(investimentoAtivo.taxa)/100:1;
+  const diaria=cdiValido?Math.pow(1+anual/100,1/252)-1:0;
+  const eventos=new Map();
+  if(!investimentoAtivo&&M?.months&&typeof M.visaoMes==='function'){
+    const divisao=M.divisao;
+    for(const mes of M.months){
+      const visao=M.visaoMes(mes);
+      const partes=mes.split('/'),ano=2000+Number(partes[1]),mes0=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'].indexOf(partes[0])+1;
+      if(!mes0)continue;
+      for(const item of visao.itens){
+        if(item.tipo!=='despesa'||item.ilustrativo||!Number.isFinite(item.valor)||item.valor<=0)continue;
+        if(divisao && item.grupo!==divisao.grupo)continue;
+        const nome=String(item.desc||'');
+        const tipo=nome==='Investimento'?'investimento':nome==='Reserva de emergência'?'reserva':null;
+        // Sobra do auxílio só entra se já foi confirmada, como no motor financeiro.
+        const tipoFinal=tipo||(nome==='Sobra do auxílio'&&item.confirmado?'investimento':null);
+        if(!tipoFinal)continue;
+        const date=ano+'-'+String(mes0).padStart(2,'0')+'-'+String(item.dia).padStart(2,'0');
+        if(date<=dataInicial||date>dataLimite)continue;
+        const evento=eventos.get(date)||{investimento:0,reserva:0};
+        evento[tipoFinal]+=Number(item.valor);
+        eventos.set(date,evento);
+      }
+    }
+  }
+  const resultados=[];
+  let saldo=saldoInicial,acumInv=0,acumRes=0,acumJuros=0;
+  for(let d=new Date(comeco.getTime()+86400000);d<=limite;d=new Date(d.getTime()+86400000)){
+    const data=toIso(d),dia=d.getUTCDay(),juros=(dia===0||dia===6)?0:saldo*diaria*multiplicador;
+    const e=eventos.get(data)||{investimento:0,reserva:0};
+    saldo=Math.round((saldo+juros+e.investimento+e.reserva)*100)/100;
+    acumInv+=e.investimento;acumRes+=e.reserva;acumJuros+=juros;
+    resultados.push({
+      data,valor:saldo,tipo:'previsto',
+      aporteInvestimento:Math.round(e.investimento*100)/100,
+      aporteReserva:Math.round(e.reserva*100)/100,
+      rendimentoEstimado:Math.round(juros*100)/100,
+      aportesAcumulados:Math.round((acumInv+acumRes)*100)/100,
+      jurosAcumulados:Math.round(acumJuros*100)/100,
+      cdiAnual:cdiValido?anual:null
+    });
+  }
+  return resultados;
+}
 function renderOpenFinanceGraph(history, invest){
-  const root=document.getElementById('ofGrafico'); if(!root)return;
+  const root=document.getElementById('ofGrafico');if(!root)return;
   const snap=DADOS?.openFinance||{};
   const confirmations=Array.isArray(snap.aportesConfirmados)?snap.aportesConfirmados:[];
-  if(openFinanceSelectedPosition===null){
-    const first=confirmations.find(c=>invest.some(p=>String(p.id)===String(c.investimentoId)));
-    openFinanceSelectedPosition=first?String(first.investimentoId):'total';
-  }
   const active=invest.find(p=>String(p.id)===openFinanceSelectedPosition);
-  const individual=Array.isArray(snap.historicoInvestimentos)?snap.historicoInvestimentos.find(h=>active&&String(h.investimentoId)===String(active.id))?.observacoes||[]:[];
-  const observed=active?individual.filter(p=>p&&/^\d{4}-\d{2}-\d{2}$/.test(p.data)&&Number.isFinite(Number(p.saldo))).map(p=>({data:p.data,valor:Number(p.saldo),tipo:'observado'})):history.slice().filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.data)&&Number.isFinite(Number(x.valor))).map(x=>({...x,tipo:'observado'}));
+  const series=Array.isArray(snap.historicoInvestimentos)?snap.historicoInvestimentos:[];
+  const individual=active?(series.find(h=>String(h.investimentoId)===String(active.id))?.observacoes||[]):[];
+  const money=v=>Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+  const escOf=v=>String(v).replace(/[&<>"']/g,t=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[t]));
+  const formatDate=v=>String(v).split('-').reverse().join('/');
+  const observed=active?individual.filter(p=>p&&/^\d{4}-\d{2}-\d{2}$/.test(p.data)&&Number.isFinite(Number(p.saldo))).map(p=>({data:p.data,valor:Number(p.saldo),tipo:'observado'})):history.filter(p=>p&&/^\d{4}-\d{2}-\d{2}$/.test(p.data)&&Number.isFinite(Number(p.valor))).map(p=>({data:p.data,valor:Number(p.valor),tipo:'observado'}));
   if(active&&Number.isFinite(Number(active.valor))){
-    const date=active.dataReferenciaProvedor||snap.atualizadoEm;
-    if(/^\d{4}-\d{2}-\d{2}$/.test(date))observed.push({data:date,valor:Number(active.valor),tipo:'observado'});
+    const data=active.dataReferenciaProvedor||snap.atualizadoEm;
+    if(/^\d{4}-\d{2}-\d{2}$/.test(data))observed.push({data,valor:Number(active.valor),tipo:'observado'});
   }
-  const confirmed=active?confirmations.filter(x=>String(x.investimentoId)===String(active.id)&&/^\d{4}-\d{2}-\d{2}$/.test(x.data)&&Number.isFinite(Number(x.valor))).map(x=>({data:x.data,valor:Number(x.valor),tipo:'aporte_confirmado'})):[];
+  const confirmed=active?confirmations.filter(p=>String(p.investimentoId)===String(active.id)&&/^\d{4}-\d{2}-\d{2}$/.test(p.data)&&Number.isFinite(Number(p.valor))).map(p=>({data:p.data,valor:Number(p.valor),tipo:'aporte_confirmado'})):[];
   const byDate=new Map();
   for(const p of confirmed)byDate.set(p.data,p);
   for(const p of observed)byDate.set(p.data,p);
-  const hist=[...byDate.values()].sort((a,b)=>a.data.localeCompare(b.data));
-  const last=hist[hist.length-1];
-  const money=v=>Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
-  const escOf=v=>String(v).replace(/[&<>"']/g,t=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[t]));
-  const periods=[['d7','7 dias'],['d30','30 dias'],['d90','90 dias'],['all','Tudo']];
-  const positionOpts='<label class="of-chart-position-label">Visualizar <select id="ofPositionSelect" aria-label="Selecionar investimento do gráfico"><option value="total" '+(!active?'selected':'')+'>Patrimônio total</option>'+invest.filter(p=>p.id).map((p,i)=>'<option value="'+escOf(p.id)+'" '+(active&&String(active.id)===String(p.id)?'selected':'')+'>'+escOf(p.instituicao||'Banco')+' · CDB '+(i+1)+(p.dataCompra?' ('+escOf(p.dataCompra.slice(8,10)+'/'+p.dataCompra.slice(5,7))+')':'')+'</option>').join('')+'</select></label>';
-  const toolbar='<div class="of-chart-toolbar"><div class="of-chart-range" role="group" aria-label="Período da evolução">'+periods.map(([key,label])=>'<button type="button" data-of-range="'+key+'" aria-pressed="'+(openFinanceRange===key)+'">'+label+'</button>').join('')+'</div>'+positionOpts+'</div>';
-  if(!last){root.innerHTML=toolbar+'<p class="of-chart-caption">O histórico será exibido depois da primeira sincronização de investimentos.</p>';return;}
-  const windowDays={d7:7,d30:30,d90:90,all:Infinity}[openFinanceRange]??Infinity;
-  const cutoff=windowDays===Infinity?-Infinity:Date.parse(last.data+'T12:00:00Z')-windowDays*86400000;
-  const actual=hist.filter(x=>Date.parse(x.data+'T12:00:00Z')>=cutoff);
-  const W=920,H=262,L=18,R=18,T=20,B=20;
-  const values=actual.map(p=>Number(p.valor)),lo=Math.min(...values),hi=Math.max(...values);
-  const pad=Math.max((hi-lo)*.22,hi*.035,1);
-  const floor=Math.max(0,lo-pad),ceil=hi+pad,range=Math.max(ceil-floor,.01);
-  const pts=actual.map((p,i)=>({date:p.data,value:Number(p.valor),tipo:p.tipo||'observado',x:actual.length===1?W/2:L+(W-L-R)*(i/(actual.length-1)),y:T+(H-T-B)*(1-(Number(p.valor)-floor)/range)}));
-  const first=pts[0],lastPoint=pts[pts.length-1];
-  function smooth(ps){
-    if(ps.length<2)return '';
-    let d='M'+ps[0].x.toFixed(2)+' '+ps[0].y.toFixed(2);
-    for(let i=0;i<ps.length-1;i++){
-      const p0=ps[Math.max(i-1,0)],p1=ps[i],p2=ps[i+1],p3=ps[Math.min(i+2,ps.length-1)];
-      const c1x=p1.x+(p2.x-p0.x)/6,c1y=p1.y+(p2.y-p0.y)/6;
-      const c2x=p2.x-(p3.x-p1.x)/6,c2y=p2.y-(p3.y-p1.y)/6;
-      d+=' C'+c1x.toFixed(2)+' '+c1y.toFixed(2)+','+c2x.toFixed(2)+' '+c2y.toFixed(2)+','+p2.x.toFixed(2)+' '+p2.y.toFixed(2);
-    }
-    return d;
+  const actual=[...byDate.values()].sort((a,b)=>a.data.localeCompare(b.data));
+  // Zero anterior é justificável apenas para esta posição com aporte INICIAL
+  // confirmado; jamais inventar um zero para o patrimônio agregado.
+  const primeiro=confirmed.find(p=>confirmations.some(c=>String(c.investimentoId)===String(active?.id)&&c.data===p.data&&c.tipo==='aporte_inicial'));
+  if(active&&primeiro&&!actual.some(p=>p.data<primeiro.data)){
+    const dia=new Date(primeiro.data+'T12:00:00Z');
+    dia.setUTCDate(dia.getUTCDate()-1);
+    actual.unshift({data:dia.toISOString().slice(0,10),valor:0,tipo:'zero_anterior_confirmado'});
   }
-  // Dois pontos conhecidos: não há observações diárias intermediárias.
-  const line=pts.length===2?'M'+first.x.toFixed(2)+' '+first.y.toFixed(2)+' L'+lastPoint.x.toFixed(2)+' '+lastPoint.y.toFixed(2):smooth(pts);
-  const area=pts.length>1?line+' L'+lastPoint.x+' '+(H-B)+' L'+first.x+' '+(H-B)+' Z':'';
-  const change=pts.length>1?lastPoint.value-first.value:null;
-  const chip=change==null?'Aguardando mais registros':(pts[0].tipo==='aporte_confirmado'?'Diferença desde o aporte: ':'Variação observada: ')+(change>0?'+':'')+money(change);
-  const svg='<svg class="of-graph" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Evolução real dos investimentos: '+escOf(money(lastPoint.value))+'">'+
-    '<defs><linearGradient id="ofGraphGradient" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#36D7DB" stop-opacity=".26"/><stop offset="100%" stop-color="#36D7DB" stop-opacity="0"/></linearGradient><filter id="ofGraphGlow" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="5"/></filter></defs>'+
-    [0.25,0.5,0.75].map(n=>'<path class="of-graph-grid" d="M'+L+' '+(T+(H-T-B)*n)+' H'+(W-R)+'"/>').join('')+
-    (area?'<path fill="url(#ofGraphGradient)" d="'+area+'"/>':'')+
-    (line?'<path class="of-graph-glow" d="'+line+'" filter="url(#ofGraphGlow)"/><path class="of-graph-line" d="'+line+'"/>':'')+
-    (first.tipo==='aporte_confirmado'?'<circle cx="'+first.x+'" cy="'+first.y+'" r="8" fill="#EDAA5F" fill-opacity=".2"/><circle cx="'+first.x+'" cy="'+first.y+'" r="4.5" fill="#F3BC76"/>':'')+
-    '<circle class="of-current-halo" cx="'+lastPoint.x+'" cy="'+lastPoint.y+'" r="10"/><circle class="of-current-dot" cx="'+lastPoint.x+'" cy="'+lastPoint.y+'" r="4.5"/>'+
+  const last=actual[actual.length-1];
+  const periods=[['d7','7 dias'],['d30','30 dias'],['d90','90 dias'],['all','12 meses']];
+  const positionOpts='<label class="of-chart-position-label">Visualizar <select id="ofPositionSelect" aria-label="Selecionar série do gráfico"><option value="total" '+(!active?'selected':'')+'>Investimentos + reserva (total)</option>'+invest.filter(p=>p.id).map((p,i)=>'<option value="'+escOf(p.id)+'" '+(active&&String(active.id)===String(p.id)?'selected':'')+'>'+escOf(p.instituicao||'Banco')+' · CDB '+(i+1)+(p.dataCompra?' ('+formatDate(p.dataCompra).slice(0,5)+')':'')+'</option>').join('')+'</select></label>';
+  const toolbar='<div class="of-chart-toolbar"><div class="of-chart-range" role="group" aria-label="Janela da evolução">'+periods.map(([k,label])=>'<button type="button" data-of-range="'+k+'" aria-pressed="'+(openFinanceRange===k)+'">'+label+'</button>').join('')+'</div>'+positionOpts+'</div>';
+  if(!last){root.innerHTML=toolbar+'<p class="of-chart-caption">Sem observações de investimentos para mostrar.</p>';root.querySelector('#ofPositionSelect')?.addEventListener('change',ev=>{openFinanceSelectedPosition=ev.target.value;renderOpenFinanceGraph(history,invest);});return;}
+  const previsao=projetarOpenFinance(last.data,last.valor,active);
+  const dias={d7:7,d30:30,d90:90,all:365}[openFinanceRange]||90;
+  const instant=v=>Date.parse(v+'T12:00:00Z');
+  const inicial=openFinanceRange==='all'?(actual[0]?.data||last.data):new Date(instant(last.data)-dias*86400000).toISOString().slice(0,10);
+  const final=new Date(instant(last.data)+dias*86400000).toISOString().slice(0,10);
+  const real=actual.filter(p=>p.data>=inicial&&p.data<=final);
+  const futuro=previsao.filter(p=>p.data<=final);
+  const futurosVisiveis=futuro.length?futuro:[];
+  const plot=[...real,...futurosVisiveis];
+  if(!plot.length){root.innerHTML=toolbar;return;}
+  const W=920,H=274,L=20,R=20,T=18,B=26;
+  const minDate=instant(real[0]?.data||last.data),maxDate=instant(futurosVisiveis.at(-1)?.data||real.at(-1)?.data||last.data);
+  const width=Math.max(maxDate-minDate,86400000);
+  const values=plot.map(p=>Number(p.valor));
+  const lo=Math.min(...values,0),hi=Math.max(...values),pad=Math.max((hi-lo)*.07,1);
+  const minY=Math.max(0,lo-pad),height=Math.max(hi+pad-minY,1);
+  const xy=p=>({...p,x:L+(W-L-R)*(instant(p.data)-minDate)/width,y:T+(H-T-B)*(1-(p.valor-minY)/height)});
+  const realPts=real.map(xy);
+  const forecastPts=[xy(last),...futurosVisiveis.map(xy)];
+  const line=ps=>ps.map((p,i)=>(i?'L':'M')+p.x.toFixed(2)+' '+p.y.toFixed(2)).join(' ');
+  const realLine=line(realPts),orangeLine=line(forecastPts);
+  const forecastEnd=futurosVisiveis.at(-1);
+  const incremento=forecastEnd?forecastEnd.valor-last.valor:0;
+  const totalInv=forecastEnd?forecastEnd.aportesAcumulados:0;
+  const totalYield=forecastEnd?forecastEnd.jurosAcumulados:0;
+  const caption=active?'Previsão individual considera apenas juros estimados: os aportes planejados de reserva e investimento aparecem na opção total.':'Previsão total: aportes de Investimento e Reserva de emergência nas datas do planejamento; inclui juros CDI estimados, sem registrar esses valores como realizados.';
+  const svg='<svg class="of-graph" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="Série azul observada e projeção laranja">'+
+    '<defs><linearGradient id="ofGraphGradient" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#37D6D5" stop-opacity=".25"/><stop offset="100%" stop-color="#37D6D5" stop-opacity="0"/></linearGradient><linearGradient id="ofFutureGradient" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#FFA75C" stop-opacity=".18"/><stop offset="100%" stop-color="#FFA75C" stop-opacity="0"/></linearGradient></defs>'+
+    [0.25,.5,.75].map(n=>'<path class="of-graph-grid" d="M'+L+' '+(T+(H-T-B)*n).toFixed(2)+' H'+(W-R)+'"/>').join('')+
+    (realPts.length>1?'<path fill="url(#ofGraphGradient)" d="'+realLine+' L'+realPts.at(-1).x+' '+(H-B)+' L'+realPts[0].x+' '+(H-B)+' Z"/>':'')+
+    (forecastPts.length>1?'<path fill="url(#ofFutureGradient)" d="'+orangeLine+' L'+forecastPts.at(-1).x+' '+(H-B)+' L'+forecastPts[0].x+' '+(H-B)+' Z"/>':'')+
+    (realPts.length>1?'<path class="of-graph-line" d="'+realLine+'"/>':'')+
+    (forecastPts.length>1?'<path class="of-graph-future" d="'+orangeLine+'"/>':'')+
+    '<line x1="'+xy(last).x+'" x2="'+xy(last).x+'" y1="'+T+'" y2="'+(H-B)+'" stroke="#93AFB6" stroke-width="1" stroke-dasharray="3 6" opacity=".55"/>'+
+    '<circle class="of-current-dot" cx="'+xy(last).x+'" cy="'+xy(last).y+'" r="5"/>'+
+    (forecastPts.length>1?'<circle class="of-future-dot" cx="'+forecastPts.at(-1).x+'" cy="'+forecastPts.at(-1).y+'" r="5"/>':'')+
     '<line class="of-crosshair" x1="0" x2="0" y1="'+T+'" y2="'+(H-B)+'" visibility="hidden"/><circle class="of-active-dot" cx="0" cy="0" r="6" visibility="hidden"/>'+
-    pts.map((p,i)=>'<circle data-of-point="'+i+'" tabindex="0" role="button" aria-label="'+escOf(p.date)+' '+escOf(money(p.value))+'" cx="'+p.x+'" cy="'+p.y+'" r="14" fill="transparent"/>').join('')+
     '</svg>';
-  root.innerHTML=toolbar+'<div class="of-chart-meta"><strong>'+money(lastPoint.value)+'</strong><span class="of-chart-change">'+escOf(chip)+'</span></div>'+(active?'<div class="of-chart-secondary">Investimento selecionado · Patrimônio total atual: '+money(invest.reduce((sum,p)=>sum+(Number(p.valor)||0),0))+'</div>':'')+
+  root.innerHTML=toolbar+'<div class="of-chart-meta"><strong>'+money(last.valor)+'</strong><span class="of-chart-change">Saldo observado em '+formatDate(last.data)+'</span></div>'+
+    '<div class="of-chart-legend-premium"><span><i class="of-legend-dot real"></i> Histórico confirmado</span><span><i class="of-legend-dot forecast"></i> Previsão</span></div>'+
+    (forecastEnd?'<div class="of-forecast-summary"><div><small>Saldo projetado em '+formatDate(forecastEnd.data)+'</small><strong>'+money(forecastEnd.valor)+'</strong></div><div><small>Aportes planejados</small><strong>'+money(totalInv)+'</strong></div><div><small>Juros estimados</small><strong>'+money(totalYield)+'</strong></div></div>':'')+
     '<div class="of-chart-interactive">'+svg+'<div class="of-chart-tooltip" hidden></div></div>'+
-    '<div class="of-graph-labels"><span>'+escOf(actual[0].data.split('-').reverse().join('/'))+'</span><span>'+escOf(last.date||last.data.split('-').reverse().join('/'))+'</span></div>'+
-    '<p class="of-chart-caption">'+(active?'Investimento individual. ':'Patrimônio consolidado. ')+(confirmed.length?'O ponto de '+escOf(confirmed[0].data.split('-').reverse().join('/'))+' é o aporte inicial de '+money(confirmed[0].valor)+' confirmado pelo titular, não um extrato diário. ':'')+'Os demais pontos são saldos observados. O traço entre datas conhecidas é apenas visual, não representa saldos intermediários medidos. A diferença do aporte para o saldo não comprova lucro líquido. '+(hist.length===1?'A curva aparece com registros de datas diferentes.':'')+'</p>';
-  const canvas=root.querySelector('.of-chart-interactive'),chart=root.querySelector('svg');
-  const cross=root.querySelector('.of-crosshair'),dot=root.querySelector('.of-active-dot'),tip=root.querySelector('.of-chart-tooltip');
-  function focus(index){
-    const p=pts[index];if(!p)return;
+    '<div class="of-graph-labels"><span>'+formatDate(real[0]?.data||last.data)+'</span><span>'+formatDate(last.data)+' · hoje observado</span><span>'+formatDate(forecastEnd?.data||last.data)+'</span></div>'+
+    '<p class="of-chart-caption">'+caption+' '+(active&&confirmed.length?'O ponto do aporte inicial foi confirmado pelo titular. Antes dele, esta posição estava zerada. ':'')+'O futuro é simulado, não é garantia de rendimento nem de realização dos aportes. Não inventamos saldos intermediários do passado.</p>';
+  const chart=root.querySelector('svg'),cross=root.querySelector('.of-crosshair'),dot=root.querySelector('.of-active-dot'),tip=root.querySelector('.of-chart-tooltip'),wrapper=root.querySelector('.of-chart-interactive');
+  // Usar pontos de previsão somente quando há dado futuro, sem gerar centenas de elementos focáveis.
+  const hoverPoints=[...realPts,...forecastPts.slice(1)];
+  function focus(p){
+    if(!p)return;
     cross.setAttribute('x1',p.x);cross.setAttribute('x2',p.x);cross.setAttribute('visibility','visible');
     dot.setAttribute('cx',p.x);dot.setAttribute('cy',p.y);dot.setAttribute('visibility','visible');
-    tip.innerHTML='<small>'+escOf(p.date.split('-').reverse().join('/'))+' · '+(p.tipo==='aporte_confirmado'?'Aporte inicial confirmado':'Saldo observado')+'</small><strong>'+money(p.value)+'</strong>';
+    const isFuture=p.tipo==='previsto';
+    const detail=isFuture?'<span>Investimento previsto: '+money(p.aporteInvestimento||0)+'</span><span>Reserva prevista: '+money(p.aporteReserva||0)+'</span><span>Juros estimados: '+money(p.rendimentoEstimado||0)+'</span>':'<span>'+(p.tipo==='aporte_confirmado'?'Aporte inicial confirmado':p.tipo==='zero_anterior_confirmado'?'Antes do aporte inicial':'Saldo observado pela Pluggy')+'</span>';
+    tip.innerHTML='<small>'+formatDate(p.data)+' · '+(isFuture?'PROJEÇÃO':'HISTÓRICO')+'</small><strong>'+money(p.valor)+'</strong>'+detail;
     tip.hidden=false;
-    tip.style.left=Math.max(72,Math.min(canvas.clientWidth-72,p.x/W*canvas.clientWidth))+'px';
+    tip.style.left=Math.max(94,Math.min(wrapper.clientWidth-94,p.x/W*wrapper.clientWidth))+'px';
   }
   function clear(){cross.setAttribute('visibility','hidden');dot.setAttribute('visibility','hidden');tip.hidden=true;}
   chart.addEventListener('pointermove',ev=>{
     const rect=chart.getBoundingClientRect();if(!rect.width)return;
     const x=(ev.clientX-rect.left)*W/rect.width;
-    let best=0;for(let i=1;i<pts.length;i++)if(Math.abs(pts[i].x-x)<Math.abs(pts[best].x-x))best=i;
-    focus(best);
+    let near=null,min=Infinity;
+    for(const p of hoverPoints){const dist=Math.abs(p.x-x);if(dist<min){min=dist;near=p;}}
+    focus(near);
   });
   chart.addEventListener('pointerleave',clear);
-  chart.addEventListener('focusin',ev=>{const p=ev.target.closest('[data-of-point]');if(p)focus(Number(p.dataset.ofPoint));});
-  chart.addEventListener('focusout',clear);
-  root.querySelectorAll('[data-of-range]').forEach(btn=>btn.addEventListener('click',()=>{openFinanceRange=btn.dataset.ofRange;renderOpenFinanceGraph(history,invest);}));
-  root.querySelector('#ofPositionSelect')?.addEventListener('change',ev=>{openFinanceSelectedPosition=ev.target.value;openFinanceRange='all';renderOpenFinanceGraph(history,invest);});
+  root.querySelectorAll('[data-of-range]').forEach(b=>b.addEventListener('click',()=>{openFinanceRange=b.dataset.ofRange;renderOpenFinanceGraph(history,invest);}));
+  root.querySelector('#ofPositionSelect')?.addEventListener('change',ev=>{openFinanceSelectedPosition=ev.target.value;renderOpenFinanceGraph(history,invest);});
 }
 /* Ação manual real: dispara o workflow privado, acompanha seu resultado e relê o JSON. */
 let ofSyncRunning=false;
@@ -4831,10 +4915,10 @@ async function iniciar(){
 }
 
 /* ---------- versão do app ----------
-   A publicação troca 2d229b53b997 pelo commit e grava versao.txt ao lado. Se o celular está com uma
+   A publicação troca 055196073ed7 pelo commit e grava versao.txt ao lado. Se o celular está com uma
    versão velha na memória (ou no cache), o app recarrega com ?v=<nova> no endereço, o que obriga o
    navegador a baixar index.html, motor.js e sync.js de novo. Uma tentativa por versão. */
-const APP_VERSAO = '2d229b53b997';
+const APP_VERSAO = '055196073ed7';
 async function conferirVersaoDoApp(){
   if(APP_VERSAO.startsWith('__') || MODO_LOCAL) return;
   try{
