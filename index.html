@@ -1555,8 +1555,44 @@
 }
 @media(prefers-reduced-motion:reduce){.marca-ico,.summary-kpi{transition:none}}
 
+
+.of-history-section{margin:20px 0;padding:22px;border:1px solid var(--line);background:var(--bg-card);border-radius:20px}
+.of-history-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:18px}
+.of-history-head small{font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--teal)}
+.of-history-head h3{font-size:20px;letter-spacing:-.035em;margin:7px 0}
+.of-history-head p{font-size:12px;color:var(--ink-dim);margin:0;line-height:1.5}
+.of-history-head>span{font-size:11px;border-radius:99px;border:1px solid var(--line);padding:7px 11px;color:var(--ink-dim)}
+.of-history-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr));gap:12px;align-items:start}
+.of-history-card{border:1px solid var(--line);border-radius:15px;background:var(--bg-panel);overflow:hidden;min-width:0}
+.of-history-card[open]{border-color:color-mix(in srgb,var(--teal) 45%,var(--line))}
+.of-history-card summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:17px;cursor:pointer;list-style:none}
+.of-history-card summary::-webkit-details-marker{display:none}
+.of-history-summary{display:flex;flex-direction:column;gap:6px;min-width:0}
+.of-history-summary>span,.of-history-summary>small{font-size:10px;color:var(--ink-dim)}
+.of-history-summary>b{font-size:13px;color:var(--ink);overflow-wrap:anywhere}
+.of-history-summary>strong{font:750 22px 'IBM Plex Mono',monospace;color:var(--ink)}
+.of-history-arrow{font-size:23px;color:var(--ink-dim);transition:transform .2s}
+.of-history-card[open] .of-history-arrow{transform:rotate(180deg)}
+.of-history-content{border-top:1px solid var(--line);padding:16px}
+.of-history-spark{width:100%;height:80px;display:block;margin-bottom:10px}
+.of-history-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.of-history-kpis>div{background:var(--bg-card2);border-radius:9px;padding:10px 7px;min-width:0}
+.of-history-kpis small{display:block;font-size:10px;line-height:1.35;color:var(--ink-dim)}
+.of-history-kpis b{display:block;margin-top:8px;font:650 12px 'IBM Plex Mono',monospace;overflow-wrap:anywhere}
+.of-history-muted{color:var(--ink-dim);font-size:11px;line-height:1.6;margin:12px 0}
+.of-history-days{max-height:330px;overflow-y:auto;scrollbar-width:none;margin-top:16px}
+.of-history-days::-webkit-scrollbar{display:none}
+.of-history-days h4{font-size:11px;color:var(--ink-dim);margin:5px 0 10px}
+.of-history-day{border-top:1px solid var(--line);padding:11px 0}
+.of-history-day-top{display:flex;justify-content:space-between;font-size:11px;gap:8px}
+.of-history-day-top strong{font-family:'IBM Plex Mono',monospace}
+.of-history-day-detail{font-size:10px;color:var(--ink-dim);line-height:1.55;margin-top:5px}
+.of-history-empty{display:flex;flex-direction:column;gap:7px;border:1px dashed var(--line);border-radius:13px;padding:22px;font-size:12px;color:var(--ink-dim)}
+.of-history-empty strong{color:var(--ink)}
+@media(max-width:640px){.of-history-section{padding:15px}.of-history-kpis{grid-template-columns:1fr}.of-history-kpis b{margin-top:3px}}
+
 </style>
-<link rel="stylesheet" href="rebrand.css?v=bbb6026669c0">
+<link rel="stylesheet" href="rebrand.css?v=7028b9450959">
 </head>
 <body>
 <div class="portao" id="portao">
@@ -1735,6 +1771,10 @@
           <p class="of-muted">CDBs podem ser Caixinhas, mas a instituição nem sempre devolve seu nome. Reservas só aparecem quando fornecidas separadamente. Valores sem contagem duplicada.</p>
         </details>
       </div>
+      <section class="of-history-section" aria-label="Histórico individual de investimentos">
+        <div class="of-history-head"><div><small>ACOMPANHAMENTO DIÁRIO</small><h3>Histórico por investimento</h3><p>Saldos reais, cálculos de rendimento e hipóteses de movimentações.</p></div><span id="ofHistoryStatus">Aguardando coleta</span></div>
+        <div id="ofHistoricoInvestimentos" class="of-history-list"></div>
+      </section>
       <div class="of-insights-grid">
         <div id="fi-yield" class="fi-block"></div>
         <div id="fi-diversification" class="fi-block"></div>
@@ -1782,9 +1822,9 @@
     </div>
   </form>
 </div>
-<script src="motor.js?v=bbb6026669c0"></script>
-<script src="sync.js?v=bbb6026669c0"></script>
-<script src="inteligencia.js?v=bbb6026669c0"></script>
+<script src="motor.js?v=7028b9450959"></script>
+<script src="sync.js?v=7028b9450959"></script>
+<script src="inteligencia.js?v=7028b9450959"></script>
 <script>
 /* =========================================================================
    DADOS — tudo vem de data/financas.json, no repositório privado (lido e
@@ -2033,6 +2073,46 @@ async function sincronizarOpenFinanceAgora(){
 }
 document.getElementById('ofSyncButton')?.addEventListener('click',sincronizarOpenFinanceAgora);
 
+
+function renderHistoricoInvestimentos(snap, investments){
+  const root=document.getElementById('ofHistoricoInvestimentos'),status=document.getElementById('ofHistoryStatus');
+  if(!root||!status)return;
+  const histories=Array.isArray(snap.historicoInvestimentos)?snap.historicoInvestimentos:[];
+  const number=v=>typeof v==='number'&&Number.isFinite(v);
+  const money=v=>number(v)?v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'—';
+  const signed=v=>number(v)?(v>0?'+':'')+money(v):'—';
+  const dt=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)?v.slice(8,10)+'/'+v.slice(5,7)+'/'+v.slice(0,4):'—';
+  if(!histories.length){
+    status.textContent='Coleta diária · 00h01';
+    root.innerHTML='<div class="of-history-empty"><strong>O histórico começa na primeira coleta diária.</strong><span>Depois do primeiro registro, cada investimento terá sua própria evolução. O Million não inventa operações ou rendimentos anteriores à coleta.</span></div>';
+    return;
+  }
+  status.textContent=histories.length+' posição(ões) monitorada(s)';
+  root.innerHTML=histories.map((h,i)=>{
+    const rows=Array.isArray(h.observacoes)?h.observacoes.filter(o=>o&&number(o.saldo)&&o.data).sort((a,b)=>a.data.localeCompare(b.data)):[];
+    if(!rows.length)return '';
+    const last=rows[rows.length-1],prev=rows[rows.length-2],cmp=last.comparacao||{};
+    const current=investments.find(p=>String(p.id)===String(h.investimentoId)&&p.instituicao===h.instituicao);
+    const name=current?.nome||h.nome||'Investimento';
+    const values=rows.map(x=>x.saldo),min=Math.min(...values),max=Math.max(...values),pad=Math.max((max-min)*.16,max*.01,1);
+    const pts=values.map((v,n)=>[(rows.length===1?150:300*n/(rows.length-1)),65-56*(v-min+pad)/(max-min+2*pad)]);
+    const path=pts.map((p,n)=>(n?'L':'M')+p[0].toFixed(2)+' '+p[1].toFixed(2)).join(' ');
+    const graph=rows.length>1?'<svg class="of-history-spark" viewBox="0 0 300 70" preserveAspectRatio="none" aria-label="Evolução observada do saldo"><path d="'+path+'" fill="none" stroke="#4FD6C5" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>':'<p class="of-history-muted">Primeiro dia registrado. A curva aparecerá com a segunda observação.</p>';
+    const timeline=rows.slice(-35).reverse().map(o=>{
+      const c=o.comparacao||{};
+      return '<div class="of-history-day"><div class="of-history-day-top"><b>'+dt(o.data)+'</b><strong>'+money(o.saldo)+'</strong></div>'+
+        '<div class="of-history-day-detail">Variação '+signed(c.variacaoSaldo)+' · Rendimento estimado '+signed(c.rendimentoEstimadoBruto)+' · Possível movimentação '+signed(c.movimentacaoPossivelAposEstimativa)+'</div>'+
+        (number(c.variacaoCapitalInformado)?'<div class="of-history-day-detail">Diferença do capital informado pelo banco: '+signed(c.variacaoCapitalInformado)+'</div>':'')+
+        (c.diasSemObservacao>0?'<div class="of-history-day-detail">Intervalo com '+c.diasSemObservacao+' dia(s) sem coleta</div>':'')+'</div>';
+    }).join('');
+    return '<details class="of-history-card"><summary><div class="of-history-summary"><span>'+esc(h.instituicao||'Instituição')+' · '+rows.length+' registro(s)</span><b>'+esc(name)+'</b><strong>'+money(last.saldo)+'</strong><small>'+dt(rows[0].data)+' — '+dt(last.data)+'</small></div><span class="of-history-arrow">⌄</span></summary>'+
+      '<div class="of-history-content">'+graph+'<div class="of-history-kpis"><div><small>Variação real de saldo</small><b>'+signed(cmp.variacaoSaldo)+'</b></div><div><small>Rendimento estimado*</small><b>'+signed(cmp.rendimentoEstimadoBruto)+'</b></div><div><small>Possível aporte / resgate*</small><b>'+signed(cmp.movimentacaoPossivelAposEstimativa)+'</b></div></div>'+
+      (number(cmp.variacaoCapitalInformado)?'<p class="of-history-muted">Capital original informado: variação '+signed(cmp.variacaoCapitalInformado)+'. Isso não comprova uma transferência.</p>':'')+
+      '<p class="of-history-muted">*Estimativa bruta, não é extrato do Nubank. Sem lucro ou aporte confirmado; impostos, feriados e atrasos da Pluggy podem alterar os resultados.'+(prev?' Última comparação: '+dt(prev.data)+'.':'')+'</p>'+
+      '<div class="of-history-days"><h4>Últimas observações</h4>'+timeline+'</div></div></details>';
+  }).join('')||'<p class="of-history-muted">Nenhuma posição válida no histórico.</p>';
+}
+
 function renderOpenFinance(){
   const snap = DADOS && DADOS.openFinance && typeof DADOS.openFinance === 'object' ? DADOS.openFinance : {};
   const money = v => Number.isFinite(Number(v)) ? brl(Number(v)) : '—';
@@ -2097,6 +2177,7 @@ function renderOpenFinance(){
 
   document.getElementById('ofUltimoTotal').textContent=history.length?money(history[history.length-1].valor):'—';
   renderOpenFinanceGraph(history, invest);
+  renderHistoricoInvestimentos(snap,invest);
 
 }
 
@@ -4719,10 +4800,10 @@ async function iniciar(){
 }
 
 /* ---------- versão do app ----------
-   A publicação troca bbb6026669c0 pelo commit e grava versao.txt ao lado. Se o celular está com uma
+   A publicação troca 7028b9450959 pelo commit e grava versao.txt ao lado. Se o celular está com uma
    versão velha na memória (ou no cache), o app recarrega com ?v=<nova> no endereço, o que obriga o
    navegador a baixar index.html, motor.js e sync.js de novo. Uma tentativa por versão. */
-const APP_VERSAO = 'bbb6026669c0';
+const APP_VERSAO = '7028b9450959';
 async function conferirVersaoDoApp(){
   if(APP_VERSAO.startsWith('__') || MODO_LOCAL) return;
   try{
