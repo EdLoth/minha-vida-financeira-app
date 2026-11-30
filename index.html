@@ -804,18 +804,40 @@
   /* =========================================================================
      JANELA DE FORMULÁRIO (sobe de baixo no celular)
      ========================================================================= */
+  /* Modais compartilhados: fade do backdrop e entrada/saída reversíveis. */
   .sheet-fundo{
-    position:fixed; inset:0; z-index:90; background:rgba(0,0,0,0.62);
-    display:flex; align-items:flex-end; justify-content:center;
+    position:fixed; inset:0; z-index:90;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(5,6,11,.68); backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px);
+    padding:18px; overscroll-behavior:contain;
+    opacity:0; visibility:hidden; pointer-events:none;
+    transition:opacity .26s ease,visibility .26s ease;
   }
+  .sheet-fundo.is-open{opacity:1;visibility:visible;pointer-events:auto}
   .sheet{
-    width:100%; max-width:520px; max-height:92dvh; overflow-y:auto; background:var(--bg-panel);
-    border:1px solid var(--line); border-radius:22px 22px 0 0; padding:18px 18px calc(18px + var(--safe-bottom));
-    box-shadow:var(--shadow-md);
+    width:min(100%,600px); max-height:min(82dvh,780px); min-height:0;
+    overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain;
+    scrollbar-width:none; -ms-overflow-style:none;
+    background:var(--bg-panel); border:1px solid var(--line); border-radius:22px;
+    padding:24px; box-shadow:0 28px 85px rgba(0,0,0,.38);
+    opacity:0; transform:translateY(18px) scale(.97);
+    transition:transform .32s cubic-bezier(.22,1,.36,1), opacity .23s ease;
+    will-change:transform,opacity;
   }
-  @media (min-width: 640px){
-    .sheet-fundo{ align-items:center; padding:24px; }
-    .sheet{ border-radius:22px; padding:22px; }
+  .sheet::-webkit-scrollbar,.sheet-fundo::-webkit-scrollbar{display:none;width:0;height:0}
+  .sheet-fundo.is-open .sheet{opacity:1;transform:translateY(0) scale(1)}
+  @media(max-width:639px){
+    .sheet-fundo{padding:0;align-items:stretch;justify-content:stretch}
+    .sheet{
+      width:100%;max-width:none;max-height:100dvh;height:100dvh;
+      border-radius:0;border:0;
+      padding:calc(20px + var(--safe-top)) 18px calc(24px + var(--safe-bottom));
+      transform:translateY(28px);
+    }
+    .sheet-fundo.is-open .sheet{transform:translateY(0)}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .sheet-fundo,.sheet{transition-duration:.01ms!important}
   }
   .sheet-topo{ display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:14px; }
   .sheet-topo h2{ font-family:'Fraunces',Georgia,serif; font-size:18px; font-weight:700; margin:3px 0 0; color:var(--ink); line-height:1.25; overflow-wrap:anywhere; }
@@ -1506,7 +1528,7 @@
 @media(prefers-reduced-motion:reduce){.marca-ico,.summary-kpi{transition:none}}
 
 </style>
-<link rel="stylesheet" href="rebrand.css?v=4855978ac226">
+<link rel="stylesheet" href="rebrand.css?v=82242f55fae8">
 </head>
 <body>
 <div class="portao" id="portao">
@@ -1718,7 +1740,7 @@
 </div>
 
 <div class="sheet-fundo" id="sheet" hidden>
-  <form class="sheet" id="sheetForm" autocomplete="off" novalidate>
+  <form class="sheet" id="sheetForm" autocomplete="off" novalidate tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="sheetTitulo">
     <div class="sheet-topo">
       <h2 id="sheetTitulo"></h2>
       <button type="button" class="sheet-x" data-sheet="fechar" aria-label="Fechar">✕</button>
@@ -1732,9 +1754,9 @@
     </div>
   </form>
 </div>
-<script src="motor.js?v=4855978ac226"></script>
-<script src="sync.js?v=4855978ac226"></script>
-<script src="inteligencia.js?v=4855978ac226"></script>
+<script src="motor.js?v=82242f55fae8"></script>
+<script src="sync.js?v=82242f55fae8"></script>
+<script src="inteligencia.js?v=82242f55fae8"></script>
 <script>
 /* =========================================================================
    DADOS — tudo vem de data/financas.json, no repositório privado (lido e
@@ -4254,7 +4276,16 @@ function formCartaoAssinaturas(){
 /* ---------- janela de formulário ---------- */
 const sheetEl = document.getElementById('sheet');
 let __sheetSalvar = null;
+let __sheetTimer = null;
+let __sheetFoco = null;
+let __sheetFocoTimer = null;
+let __sheetGera = 0;
 function abrirSheet(o){
+  // Impede que um fechamento anterior apague o formulário novo.
+  clearTimeout(__sheetTimer);
+  clearTimeout(__sheetFocoTimer);
+  const gera = ++__sheetGera;
+  if(sheetEl.hidden || !sheetEl.classList.contains('is-open')) __sheetFoco = document.activeElement;
   document.getElementById('sheetTitulo').textContent = o.titulo;
   document.getElementById('sheetCorpo').innerHTML = o.corpo;
   document.getElementById('sheetErro').textContent = '';
@@ -4265,15 +4296,28 @@ function abrirSheet(o){
   bx.onclick = o.excluir ? ()=>{ const erro = o.excluir(); if(erro===false) return; if(erro) document.getElementById('sheetErro').textContent = erro; else fecharSheet(); } : null;
   __sheetSalvar = o.salvar;
   sheetEl.hidden = false;
+  sheetEl.classList.remove('is-open');
+  // Abre em dois frames para o navegador animar mesmo em aberturas consecutivas.
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ if(gera===__sheetGera && !sheetEl.hidden)sheetEl.classList.add('is-open'); }));
   document.body.style.overflow = 'hidden';
-  const primeiro = sheetEl.querySelector('[data-foco]');
-  if(primeiro) setTimeout(()=>{ primeiro.focus(); if(primeiro.select) primeiro.select(); }, 40);
+  const primeiro = sheetEl.querySelector('[data-foco]') || document.getElementById('sheetForm');
+  __sheetFocoTimer = setTimeout(()=>{ if(gera===__sheetGera && sheetEl.classList.contains('is-open')){ primeiro.focus({preventScroll:true}); if(primeiro.hasAttribute('data-foco') && primeiro.select)primeiro.select(); } }, 110);
 }
 function fecharSheet(){
-  sheetEl.hidden = true;
+  if(sheetEl.hidden || !sheetEl.classList.contains('is-open'))return;
+  ++__sheetGera;
+  clearTimeout(__sheetTimer);
+  clearTimeout(__sheetFocoTimer);
   __sheetSalvar = null;
-  document.getElementById('sheetCorpo').innerHTML = '';
-  document.body.style.overflow = '';
+  sheetEl.classList.remove('is-open');
+  __sheetTimer = setTimeout(()=>{
+    if(sheetEl.classList.contains('is-open'))return;
+    sheetEl.hidden = true;
+    document.getElementById('sheetCorpo').innerHTML = '';
+    document.body.style.overflow = '';
+    if(__sheetFoco && __sheetFoco.isConnected && typeof __sheetFoco.focus==='function') __sheetFoco.focus({preventScroll:true});
+    __sheetFoco = null;
+  }, window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:335);
 }
 document.getElementById('sheetForm').addEventListener('submit', (ev)=>{
   ev.preventDefault();
@@ -4282,8 +4326,10 @@ document.getElementById('sheetForm').addEventListener('submit', (ev)=>{
   if(erro) document.getElementById('sheetErro').textContent = erro;
   else fecharSheet();
 });
-sheetEl.addEventListener('click', (ev)=>{ if(ev.target.closest('[data-sheet="fechar"]')) fecharSheet(); });
-document.addEventListener('keydown', (ev)=>{ if(ev.key==='Escape' && !sheetEl.hidden) fecharSheet(); });
+sheetEl.addEventListener('click', (ev)=>{
+  if(ev.target.closest('[data-sheet="fechar"]') || ev.target===sheetEl) fecharSheet();
+});
+document.addEventListener('keydown', (ev)=>{ if(ev.key==='Escape' && sheetEl.classList.contains('is-open')) fecharSheet(); });
 
 /* ---------- criar / editar um investimento ---------- */
 function formInvestimento(id){
@@ -4645,10 +4691,10 @@ async function iniciar(){
 }
 
 /* ---------- versão do app ----------
-   A publicação troca 4855978ac226 pelo commit e grava versao.txt ao lado. Se o celular está com uma
+   A publicação troca 82242f55fae8 pelo commit e grava versao.txt ao lado. Se o celular está com uma
    versão velha na memória (ou no cache), o app recarrega com ?v=<nova> no endereço, o que obriga o
    navegador a baixar index.html, motor.js e sync.js de novo. Uma tentativa por versão. */
-const APP_VERSAO = '4855978ac226';
+const APP_VERSAO = '82242f55fae8';
 async function conferirVersaoDoApp(){
   if(APP_VERSAO.startsWith('__') || MODO_LOCAL) return;
   try{
