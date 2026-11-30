@@ -1452,8 +1452,50 @@
 .fi-button:hover{filter:brightness(1.1)}
 @media(max-width:580px){.fi-card{padding:15px}.fi-kpis{gap:8px}.fi-kpis>div{padding:9px}.fi-kpis strong{font-size:14px}.fi-goal-form{display:grid;grid-template-columns:1fr 1fr}.fi-goal-form input:first-child{grid-column:1/-1}.fi-goal-form .fi-button{grid-column:1/-1}.fi-card-line{flex-wrap:wrap}}
 
+
+/* Million blue signature and refreshed Open Finance chart */
+.marca-ico{background:transparent;box-shadow:none;border-radius:0;width:40px;height:40px}
+.marca-ico #millionMark{width:34px;height:34px;stroke:none;filter:drop-shadow(0 5px 11px rgba(40,101,217,.26))}
+.of-head-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.of-sync-button{display:inline-flex;align-items:center;gap:8px;border:1px solid #3564aa;border-radius:12px;background:#234f91;color:#fff;min-height:38px;padding:9px 13px;font:650 12px 'Inter',sans-serif;cursor:pointer;transition:background .18s,opacity .18s}
+.of-sync-button:hover{background:#326fc0}
+.of-sync-button:disabled{opacity:.65;cursor:wait}
+.of-sync-button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.of-sync-button.is-running svg{animation:of-spin 1.5s linear infinite}
+@keyframes of-spin{to{transform:rotate(360deg)}}
+.of-sync-message{font-size:11px;color:var(--ink-faint);margin:-8px 0 18px;line-height:1.5}
+.of-sync-message.is-error{color:var(--rust)}
+.of-chart-panel{background:linear-gradient(150deg,#0c2027 0%,#101d26 52%,#141b24 100%);border-color:#21404d;color:#edfafa;box-shadow:0 20px 50px rgba(0,0,0,.14)}
+.of-chart-panel .of-panel-top,.of-chart-panel .of-muted{color:#a7c3cf}
+.of-chart-panel .of-icon{color:#41cbd1}
+.of-chart-panel>.of-number{display:none}
+.of-chart-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0 18px}
+.of-chart-range{display:flex;gap:5px;padding:4px;border:1px solid #24444e;border-radius:11px;background:#102932}
+.of-chart-range button{background:transparent;border:none;border-radius:8px;padding:7px 10px;font:600 11px 'Inter',sans-serif;color:#91b5bf;cursor:pointer}
+.of-chart-range button[aria-pressed="true"]{background:#23515b;color:#d2fffa}
+.of-chart-real-tag{color:#66dce0;font-size:11px;font-weight:650}
+.of-chart-meta{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin:2px 0 6px}
+.of-chart-meta strong{font:750 clamp(24px,4vw,36px) 'Inter',sans-serif;letter-spacing:-.05em;color:#f4fcff}
+.of-chart-change{color:#7de0d6;font-size:12px}
+.of-chart-interactive{position:relative;overflow:visible}
+.of-graph{width:100%;height:255px;display:block;overflow:visible}
+.of-graph-grid{stroke:#2c5159;stroke-width:1;stroke-opacity:.42}
+.of-graph-line{fill:none;stroke:#3dd4d6;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.of-graph-glow{fill:none;stroke:#3dd4d6;stroke-width:8;stroke-opacity:.4;stroke-linejoin:round}
+.of-current-halo{fill:#3dd4d6;fill-opacity:.14}
+.of-current-dot{fill:#68f2e8;stroke:#13363b;stroke-width:2}
+.of-active-dot{fill:#abfff8;stroke:#0f4144;stroke-width:2}
+.of-crosshair{stroke:#7ed6d4;stroke-width:1;stroke-opacity:.65}
+.of-chart-tooltip{position:absolute;top:14px;transform:translateX(-50%);border:1px solid #3a6670;padding:10px 13px;border-radius:11px;background:rgba(16,40,48,.97);pointer-events:none;box-shadow:0 12px 30px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:4px;white-space:nowrap;z-index:2}
+.of-chart-tooltip[hidden]{display:none}
+.of-chart-tooltip small{color:#a0c8c9;font-size:10px}
+.of-chart-tooltip strong{color:#e8fffc;font:700 14px 'IBM Plex Mono',monospace}
+.of-chart-panel .of-graph-labels{color:#85a9b5;margin-top:5px}
+.of-chart-caption{color:#86abb5;font-size:11px;line-height:1.55;margin:15px 0 0}
+@media(max-width:640px){.of-head-actions{width:100%;justify-content:space-between}.of-sync-button{flex-shrink:0}.of-graph{height:195px}.of-chart-meta{gap:8px}.of-chart-toolbar{margin-top:6px}}
+
 </style>
-<link rel="stylesheet" href="rebrand.css?v=973ee4555987">
+<link rel="stylesheet" href="rebrand.css?v=8c0ea68b3792">
 </head>
 <body>
 <div class="portao" id="portao">
@@ -1470,7 +1512,7 @@
 
   <div class="topbar">
     <div class="marca">
-      <span class="marca-ico" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span>
+      <span class="marca-ico" aria-hidden="true"><svg id="millionMark" width="40" height="40" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" fill="none" aria-hidden="true"><path fill="#69B6FF" d="M0 33C0 36.8653 3.13384 39.9987 6.99958 39.9987L14 39.9999C13.2133 39.9999 12.4947 39.5522 12.1486 38.8458L11.0002 36.5006C9.95114 34.359 7.77413 33.0014 5.38922 33.0012L0 33ZM6.27879e-08 22.0075C6.27879e-08 25.8693 3.13386 29 6.99963 29L19 28.9925C18.2133 28.9925 17.4947 28.5453 17.1485 27.8395L16.0002 25.4963C14.9511 23.3566 12.7741 22.0002 10.3892 22L6.27879e-08 22.0075ZM17.417 0C19.8022 0 21.9791 1.35633 23.0283 3.49577L24.1777 5.83863C24.5198 6.53564 25.2245 6.97988 26 6.99056L7 7C3.13401 7 6.27879e-08 3.86978 6.27879e-08 0.00846622L17.417 0ZM13.417 11C15.8022 11 17.9791 12.3563 19.0283 14.4956L20.1777 16.8384C20.5198 17.5353 21.2245 17.9796 22 17.9902L7 18C3.13401 18 6.27879e-08 14.8699 6.27879e-08 11.0088L13.417 11Z"/><path fill="#2865D9" d="M40 0C40 3.86525 36.8662 6.99866 33.0004 6.99866L26 6.9999C26.7867 6.9999 27.5053 6.55222 27.8514 5.84583L28.9998 3.50057C30.0489 1.35903 32.2259 0.00140065 34.6108 0.0012436L40 0ZM40 11.0076C40 14.8694 36.8661 18 33.0004 18L22 17.9925C22.7868 17.9925 23.5053 17.5453 23.8515 16.8395L24.9998 14.4963C26.0489 12.3567 28.2259 11.0003 30.6108 11.0001L40 11.0076ZM22.583 33C20.1978 33 18.0209 34.3563 16.9717 36.4958L15.8223 38.8386C15.4803 39.5356 14.7755 39.9799 14 39.9902L33 40C36.866 40 40 36.8698 40 33.0085L22.583 33ZM27.583 22C25.1978 22 23.0209 23.3563 21.9717 25.4956L20.8223 27.8384C20.4802 28.5353 19.7755 28.9796 19 28.9902L33 29C36.866 29 40 25.8699 40 22.0088L27.583 22Z"/></svg></span>
       <div class="marca-txt"><h1>Million</h1><span class="marca-sub" id="marcaSub">Meu Mês</span></div>
     </div>
     <div class="month-picker" id="monthPicker">
@@ -1599,8 +1641,9 @@
     <div class="view" id="view-open-finance">
       <header class="of-head">
         <div><h2>Open Finance</h2><p>Seus saldos e investimentos sincronizados.</p></div>
-        <span class="of-source"><span class="of-pulse"></span><span id="ofAtualizado">Aguardando sincronização</span></span>
+        <div class="of-head-actions"><span class="of-source"><span class="of-pulse"></span><span id="ofAtualizado">Aguardando sincronização</span></span><button type="button" class="of-sync-button" id="ofSyncButton" aria-describedby="ofSyncMensagem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.8 9a7 7 0 0 1 12-2L20 12M4 12l2.2 5a7 7 0 0 0 12-2"/></svg><span>Sincronizar agora</span></button></div>
       </header>
+      <p id="ofSyncMensagem" class="of-sync-message" role="status" aria-live="polite">Atualiza o snapshot pelo GitHub Actions. O Meu Pluggy fornece os dados bancários conforme sua última atualização.</p>
       <div class="of-layout">
         <section class="of-panel" aria-label="Contas bancárias">
           <div class="of-panel-top"><span class="of-heading"><span class="of-icon">♜</span> Contas bancárias</span></div>
@@ -1678,9 +1721,9 @@
     </div>
   </form>
 </div>
-<script src="motor.js?v=973ee4555987"></script>
-<script src="sync.js?v=973ee4555987"></script>
-<script src="inteligencia.js?v=973ee4555987"></script>
+<script src="motor.js?v=8c0ea68b3792"></script>
+<script src="sync.js?v=8c0ea68b3792"></script>
+<script src="inteligencia.js?v=8c0ea68b3792"></script>
 <script>
 /* =========================================================================
    DADOS — tudo vem de data/financas.json, no repositório privado (lido e
@@ -1808,88 +1851,126 @@ document.getElementById('mesProximo').addEventListener('click', ()=>{
  * One snapshot is one observation; historical earnings are never invented.
  */
 let openFinanceRange='all';
-let openFinanceShowForecast=true;
-function renderOpenFinanceGraph(history,invest){
- const root=document.getElementById('ofGrafico');if(!root)return;
- const hist=history.slice().filter(x=>x&&typeof x.data==='string'&&Number.isFinite(Number(x.valor))).sort((a,b)=>a.data.localeCompare(b.data));
- const last=hist[hist.length-1];
- if(!last){root.innerHTML='<p class="of-chart-caption">O histórico começará quando a Pluggy retornar posições de investimento.</p>';return;}
- const selection={d7:7,d30:30,d90:90,all:Infinity};
- const days=selection[openFinanceRange]||Infinity;
- const threshold=days===Infinity?-Infinity:Date.parse(last.data+'T12:00:00Z')-days*86400000;
- const actual=hist.filter(p=>Date.parse(p.data+'T12:00:00Z')>=threshold);
- const annual=Number(DADOS?.parametros?.investimentos?.juros?.cdiAnual);
- const valid=Number.isFinite(annual)&&annual>=0&&annual<=100;
- const future=[];
- if(openFinanceShowForecast&&valid){
-   const rate=Math.pow(1+annual/100,1/12)-1;
-   const t=new Date(last.data+'T12:00:00Z');
-   for(let k=1;k<=3;k++){
-     const next=new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth()+k,1));
-     future.push({data:next.toISOString().slice(0,7),valor:Number(last.valor)*Math.pow(1+rate,k),estimated:true});
-   }
- }
- const series=actual.concat(future),values=series.map(p=>Number(p.valor));
- const lo=Math.min(...values),hi=Math.max(...values),margin=Math.max((hi-lo)*.16,Math.max(hi,1)*.008,.03);
- const min=Math.max(0,lo-margin),range=Math.max(hi+margin-min,.01),W=920,H=230,L=22,R=22,T=23,B=22;
- const points=series.map((p,i)=>({...p,x:series.length===1?W/2:L+(W-L-R)*(i/(series.length-1)),y:T+(H-T-B)*(1-(p.valor-min)/range)}));
- const nActual=actual.length,observed=points.slice(0,nActual),estimate=points.slice(nActual);
- const path=ps=>ps.map((p,i)=>(i?'L':'M')+p.x.toFixed(2)+' '+p.y.toFixed(2)).join(' ');
- const projection=estimate.length?path([observed[observed.length-1],...estimate]):'';
- const fmt=v=>Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
- const htmlEsc=v=>String(v).replace(/[&<>"']/g,t=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[t]));
- const toolbar='<div class="of-chart-toolbar"><div class="of-chart-range" role="group" aria-label="Intervalo do histórico">'+
-   [['d7','7 dias'],['d30','30 dias'],['d90','90 dias'],['all','Tudo']].map(([k,label])=>
-     '<button type="button" data-of-range="'+k+'" aria-pressed="'+(openFinanceRange===k)+'">'+label+'</button>').join('')+
-   '</div><button type="button" class="of-chart-forecast-toggle" data-of-forecast aria-pressed="'+openFinanceShowForecast+'">Projeção 3 meses '+(openFinanceShowForecast?'✓':'')+'</button></div>';
- const circles=points.map((p,i)=>'<circle class="of-hit-point" data-of-point="'+i+'" tabindex="0" role="button" aria-label="'+(p.estimated?'Projeção':'Valor observado')+' em '+htmlEsc(p.data)+': '+fmt(p.valor)+'" cx="'+p.x+'" cy="'+p.y+'" r="13" fill="transparent"/>' ).join('');
- root.innerHTML=toolbar+'<div class="of-chart-interactive"><svg class="of-graph" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="Gráfico com valores observados e projeção futura, navegue pelos pontos">'+
-   '<path class="of-graph-grid" d="M0 58H920 M0 112H920 M0 166H920"/>'+
-   (observed.length>1?'<path class="of-graph-line" d="'+path(observed)+'"/>':'')+
-   (estimate.length?'<path class="of-graph-projection" d="'+projection+'"/>':'')+
-   '<circle class="of-current-dot" cx="'+observed[observed.length-1].x+'" cy="'+observed[observed.length-1].y+'" r="5"/>'+
-   estimate.map(p=>'<circle class="of-projected-dot" cx="'+p.x+'" cy="'+p.y+'" r="4"/>').join('')+
-   '<line class="of-crosshair" x1="0" y1="0" x2="0" y2="'+H+'" visibility="hidden"/>'+
-   '<circle class="of-active-dot" cx="0" cy="0" r="7" visibility="hidden"/>'+
-   circles+'</svg><div class="of-chart-tooltip" role="status" aria-live="polite" hidden></div></div>'+
-   '<div class="of-graph-labels"><span>'+htmlEsc(actual[0].data)+'</span><span>'+htmlEsc(last.data)+' · real</span><span>'+(future.length?htmlEsc(future[future.length-1].data)+' · estimativa':'')+'</span></div>'+
-   '<div class="of-chart-legend"><span><i class="of-dot real"></i>Observado ('+actual.length+' registro'+(actual.length===1?'':'s')+')</span>'+
-   (future.length?'<span><i class="of-dot estimate"></i>Simulação sem aportes</span>':'')+'</div>'+
-   '<p class="of-chart-caption">'+
-   (hist.length===1?'Seu histórico começa em '+htmlEsc(last.data)+'. Não há dados anteriores confirmados. ':'')+
-   (future.length?'A projeção usa CDI anual de '+annual.toLocaleString('pt-BR',{maximumFractionDigits:2})+'% constante, sem novos aportes. Não é rendimento garantido.':'')+'</p>';
- const svg=root.querySelector('svg');
- const tooltip=root.querySelector('.of-chart-tooltip');
- const line=root.querySelector('.of-crosshair');
- const dot=root.querySelector('.of-active-dot');
- const wrapper=root.querySelector('.of-chart-interactive');
- function focusPoint(index){
-   const p=points[index];if(!p)return;
-   line.setAttribute('x1',p.x);line.setAttribute('x2',p.x);line.setAttribute('visibility','visible');
-   dot.setAttribute('cx',p.x);dot.setAttribute('cy',p.y);dot.setAttribute('visibility','visible');
-   tooltip.hidden=false;
-   tooltip.innerHTML='<span>'+(p.estimated?'Estimativa':'Registrado pela Pluggy')+' · '+htmlEsc(p.data)+'</span><strong>'+fmt(p.valor)+'</strong>';
-   tooltip.style.left=Math.max(70,Math.min(wrapper.clientWidth-70,(p.x/W)*wrapper.clientWidth))+'px';
- }
- function clear(){line.setAttribute('visibility','hidden');dot.setAttribute('visibility','hidden');tooltip.hidden=true;}
- svg.addEventListener('pointermove',ev=>{
-   const rect=svg.getBoundingClientRect();
-   if(!rect.width)return;
-   const x=(ev.clientX-rect.left)*W/rect.width;
-   let best=0;for(let i=1;i<points.length;i++)if(Math.abs(points[i].x-x)<Math.abs(points[best].x-x))best=i;
-   focusPoint(best);
- });
- svg.addEventListener('pointerleave',clear);
- svg.addEventListener('focusin',ev=>{const p=ev.target.closest('[data-of-point]');if(p)focusPoint(Number(p.dataset.ofPoint));});
- svg.addEventListener('focusout',clear);
- svg.addEventListener('click',ev=>{const p=ev.target.closest('[data-of-point]');if(p)focusPoint(Number(p.dataset.ofPoint));});
- root.querySelectorAll('[data-of-range]').forEach(btn=>btn.addEventListener('click',()=>{
-   openFinanceRange=btn.dataset.ofRange;renderOpenFinanceGraph(hist,invest);
- }));
- root.querySelector('[data-of-forecast]').addEventListener('click',()=>{
-   openFinanceShowForecast=!openFinanceShowForecast;renderOpenFinanceGraph(hist,invest);
- });
+let openFinanceShowForecast=false; // gráfico principal mostra somente dados efetivamente observados
+function renderOpenFinanceGraph(history, invest){
+  const root=document.getElementById('ofGrafico'); if(!root)return;
+  const hist=history.slice().filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.data)&&Number.isFinite(Number(x.valor))).sort((a,b)=>a.data.localeCompare(b.data));
+  const last=hist[hist.length-1];
+  const money=v=>Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+  const escOf=v=>String(v).replace(/[&<>"']/g,t=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[t]));
+  const periods=[['d7','7 dias'],['d30','30 dias'],['d90','90 dias'],['all','Tudo']];
+  const toolbar='<div class="of-chart-toolbar"><div class="of-chart-range" role="group" aria-label="Período da evolução">'+periods.map(([key,label])=>'<button type="button" data-of-range="'+key+'" aria-pressed="'+(openFinanceRange===key)+'">'+label+'</button>').join('')+'</div><span class="of-chart-real-tag">● Histórico real</span></div>';
+  if(!last){root.innerHTML=toolbar+'<p class="of-chart-caption">O histórico será exibido depois da primeira sincronização de investimentos.</p>';return;}
+  const windowDays={d7:7,d30:30,d90:90,all:Infinity}[openFinanceRange]??Infinity;
+  const cutoff=windowDays===Infinity?-Infinity:Date.parse(last.data+'T12:00:00Z')-windowDays*86400000;
+  const actual=hist.filter(x=>Date.parse(x.data+'T12:00:00Z')>=cutoff);
+  const W=920,H=262,L=18,R=18,T=20,B=20;
+  const values=actual.map(p=>Number(p.valor)),lo=Math.min(...values),hi=Math.max(...values);
+  const pad=Math.max((hi-lo)*.22,hi*.035,1);
+  const floor=Math.max(0,lo-pad),ceil=hi+pad,range=Math.max(ceil-floor,.01);
+  const pts=actual.map((p,i)=>({date:p.data,value:Number(p.valor),x:actual.length===1?W/2:L+(W-L-R)*(i/(actual.length-1)),y:T+(H-T-B)*(1-(Number(p.valor)-floor)/range)}));
+  const first=pts[0],lastPoint=pts[pts.length-1];
+  function smooth(ps){
+    if(ps.length<2)return '';
+    let d='M'+ps[0].x.toFixed(2)+' '+ps[0].y.toFixed(2);
+    for(let i=0;i<ps.length-1;i++){
+      const p0=ps[Math.max(i-1,0)],p1=ps[i],p2=ps[i+1],p3=ps[Math.min(i+2,ps.length-1)];
+      const c1x=p1.x+(p2.x-p0.x)/6,c1y=p1.y+(p2.y-p0.y)/6;
+      const c2x=p2.x-(p3.x-p1.x)/6,c2y=p2.y-(p3.y-p1.y)/6;
+      d+=' C'+c1x.toFixed(2)+' '+c1y.toFixed(2)+','+c2x.toFixed(2)+' '+c2y.toFixed(2)+','+p2.x.toFixed(2)+' '+p2.y.toFixed(2);
+    }
+    return d;
+  }
+  const line=smooth(pts), area=pts.length>1?line+' L'+lastPoint.x+' '+(H-B)+' L'+first.x+' '+(H-B)+' Z':'';
+  const change=pts.length>1?lastPoint.value-first.value:null;
+  const chip=change==null?'Aguardando mais registros':((change>=0?'+':'')+money(change)+' no período');
+  const svg='<svg class="of-graph" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Evolução real dos investimentos: '+escOf(money(lastPoint.value))+'">'+
+    '<defs><linearGradient id="ofGraphGradient" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#36D7DB" stop-opacity=".26"/><stop offset="100%" stop-color="#36D7DB" stop-opacity="0"/></linearGradient><filter id="ofGraphGlow" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="5"/></filter></defs>'+
+    [0.25,0.5,0.75].map(n=>'<path class="of-graph-grid" d="M'+L+' '+(T+(H-T-B)*n)+' H'+(W-R)+'"/>').join('')+
+    (area?'<path fill="url(#ofGraphGradient)" d="'+area+'"/>':'')+
+    (line?'<path class="of-graph-glow" d="'+line+'" filter="url(#ofGraphGlow)"/><path class="of-graph-line" d="'+line+'"/>':'')+
+    '<circle class="of-current-halo" cx="'+lastPoint.x+'" cy="'+lastPoint.y+'" r="10"/><circle class="of-current-dot" cx="'+lastPoint.x+'" cy="'+lastPoint.y+'" r="4.5"/>'+
+    '<line class="of-crosshair" x1="0" x2="0" y1="'+T+'" y2="'+(H-B)+'" visibility="hidden"/><circle class="of-active-dot" cx="0" cy="0" r="6" visibility="hidden"/>'+
+    pts.map((p,i)=>'<circle data-of-point="'+i+'" tabindex="0" role="button" aria-label="'+escOf(p.date)+' '+escOf(money(p.value))+'" cx="'+p.x+'" cy="'+p.y+'" r="14" fill="transparent"/>').join('')+
+    '</svg>';
+  root.innerHTML=toolbar+'<div class="of-chart-meta"><strong>'+money(lastPoint.value)+'</strong><span class="of-chart-change">'+escOf(chip)+'</span></div>'+
+    '<div class="of-chart-interactive">'+svg+'<div class="of-chart-tooltip" hidden></div></div>'+
+    '<div class="of-graph-labels"><span>'+escOf(actual[0].data.split('-').reverse().join('/'))+'</span><span>'+escOf(last.date||last.data.split('-').reverse().join('/'))+'</span></div>'+
+    '<p class="of-chart-caption">Patrimônio investido observado · Não inclui saldo bancário nem projeções. '+(hist.length===1?'O gráfico ganha uma curva conforme novas datas são sincronizadas.':'')+'</p>';
+  const canvas=root.querySelector('.of-chart-interactive'),chart=root.querySelector('svg');
+  const cross=root.querySelector('.of-crosshair'),dot=root.querySelector('.of-active-dot'),tip=root.querySelector('.of-chart-tooltip');
+  function focus(index){
+    const p=pts[index];if(!p)return;
+    cross.setAttribute('x1',p.x);cross.setAttribute('x2',p.x);cross.setAttribute('visibility','visible');
+    dot.setAttribute('cx',p.x);dot.setAttribute('cy',p.y);dot.setAttribute('visibility','visible');
+    tip.innerHTML='<small>'+escOf(p.date.split('-').reverse().join('/'))+'</small><strong>'+money(p.value)+'</strong>';
+    tip.hidden=false;
+    tip.style.left=Math.max(72,Math.min(canvas.clientWidth-72,p.x/W*canvas.clientWidth))+'px';
+  }
+  function clear(){cross.setAttribute('visibility','hidden');dot.setAttribute('visibility','hidden');tip.hidden=true;}
+  chart.addEventListener('pointermove',ev=>{
+    const rect=chart.getBoundingClientRect();if(!rect.width)return;
+    const x=(ev.clientX-rect.left)*W/rect.width;
+    let best=0;for(let i=1;i<pts.length;i++)if(Math.abs(pts[i].x-x)<Math.abs(pts[best].x-x))best=i;
+    focus(best);
+  });
+  chart.addEventListener('pointerleave',clear);
+  chart.addEventListener('focusin',ev=>{const p=ev.target.closest('[data-of-point]');if(p)focus(Number(p.dataset.ofPoint));});
+  chart.addEventListener('focusout',clear);
+  root.querySelectorAll('[data-of-range]').forEach(btn=>btn.addEventListener('click',()=>{openFinanceRange=btn.dataset.ofRange;renderOpenFinanceGraph(hist,invest);}));
 }
+/* Ação manual real: dispara o workflow privado, acompanha seu resultado e relê o JSON. */
+let ofSyncRunning=false;
+const ofSleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function sincronizarOpenFinanceAgora(){
+  const button=document.getElementById('ofSyncButton'),msg=document.getElementById('ofSyncMensagem');
+  if(ofSyncRunning||!button||!msg)return;
+  ofSyncRunning=true;button.disabled=true;button.classList.add('is-running');
+  button.querySelector('span').textContent='Sincronizando...';msg.classList.remove('is-error');
+  const say=(message,error=false)=>{msg.textContent=message;msg.classList.toggle('is-error',error);};
+  try{
+    if(MODO_LOCAL)throw new Error('Na prévia local a sincronização bancária não pode ser executada.');
+    if(!SYNC)throw new Error('Entre no Million com sua chave GitHub para sincronizar.');
+    if(SYNC.pendente)throw new Error('Há alterações financeiras pendentes. Aguarde a gravação e tente novamente.');
+    const token=localStorage.getItem(CHAVE_LS);
+    if(!token)throw new Error('Sua chave GitHub não está disponível neste aparelho.');
+    const headers={Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
+    const actionBase='https://api.github.com/repos/'+REPO+'/actions/workflows/sincronizar-open-finance.yml';
+    const startAt=Date.now()-5000;
+    say('Solicitando sincronização privada do Open Finance…');
+    const dispatch=await fetch(actionBase+'/dispatches',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({ref:'main'})});
+    if(!dispatch.ok){
+      if(dispatch.status===403||dispatch.status===404)throw new Error('Sua chave GitHub precisa da permissão Actions: Read and write neste repositório para executar a sincronização.');
+      if(dispatch.status===401)throw new Error('Chave GitHub inválida ou expirada.');
+      throw new Error('Não foi possível iniciar a sincronização (GitHub HTTP '+dispatch.status+').');
+    }
+    say('Workflow iniciado. Consultando o resultado no GitHub Actions…');
+    let run=null;
+    for(let i=0;i<40;i++){
+      await ofSleep(4000);
+      const response=await fetch(actionBase+'/runs?event=workflow_dispatch&per_page=10',{headers,cache:'no-store'});
+      if(!response.ok){
+        if(response.status===403)throw new Error('A chave precisa de Actions: Read para acompanhar a sincronização.');
+        throw new Error('Não foi possível consultar a execução (HTTP '+response.status+').');
+      }
+      const json=await response.json();
+      const found=(json.workflow_runs||[]).filter(r=>Date.parse(r.created_at)>=startAt).sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at));
+      if(!run&&found.length)run=found[0];
+      else if(run&&found.length)run=found.find(x=>x.id===run.id)||run;
+      if(!run){say('Aguardando o GitHub iniciar o workflow…');continue;}
+      if(run.status!=='completed'){say('Sincronização em andamento no GitHub Actions…');continue;}
+      if(run.conclusion!=='success')throw new Error('A execução terminou com status '+(run.conclusion||'desconhecido')+'. Confira o workflow “Sincronizar Open Finance” no GitHub.');
+      say('Sincronização concluída. Atualizando os valores do painel…');
+      const changed=await SYNC.conferir();
+      renderOpenFinance();
+      say(changed?'Dados do painel atualizados com sucesso.':'Execução concluída. Nenhuma alteração nova no snapshot; o Meu Pluggy pode ainda não ter dados recentes.');
+      return;
+    }
+    say('A sincronização foi solicitada, mas a confirmação demorou. Verifique o GitHub Actions e atualize o painel mais tarde.');
+  }catch(err){say(err.message||'Falha na sincronização. Tente novamente.',true);}
+  finally{ofSyncRunning=false;button.disabled=false;button.classList.remove('is-running');button.querySelector('span').textContent='Sincronizar agora';}
+}
+document.getElementById('ofSyncButton')?.addEventListener('click',sincronizarOpenFinanceAgora);
 
 function renderOpenFinance(){
   const snap = DADOS && DADOS.openFinance && typeof DADOS.openFinance === 'object' ? DADOS.openFinance : {};
@@ -4553,10 +4634,10 @@ async function iniciar(){
 }
 
 /* ---------- versão do app ----------
-   A publicação troca 973ee4555987 pelo commit e grava versao.txt ao lado. Se o celular está com uma
+   A publicação troca 8c0ea68b3792 pelo commit e grava versao.txt ao lado. Se o celular está com uma
    versão velha na memória (ou no cache), o app recarrega com ?v=<nova> no endereço, o que obriga o
    navegador a baixar index.html, motor.js e sync.js de novo. Uma tentativa por versão. */
-const APP_VERSAO = '973ee4555987';
+const APP_VERSAO = '8c0ea68b3792';
 async function conferirVersaoDoApp(){
   if(APP_VERSAO.startsWith('__') || MODO_LOCAL) return;
   try{
