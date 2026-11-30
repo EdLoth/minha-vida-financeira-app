@@ -3091,6 +3091,11 @@ function desenharDashArea(){
 let __dashResize = null;
 window.addEventListener('resize', ()=>{ clearTimeout(__dashResize); __dashResize = setTimeout(()=>{ if(dashAtivo()){ desenharDashBarras(); desenharDashArea(); } }, 120); });
 document.getElementById('dashBody').addEventListener('click', ev=>{
+  const nav = ev.target.closest('[data-ir]');
+  if(nav && ['confirmar','dashboard','investimentos','open-finance','assinaturas'].includes(nav.dataset.ir)){
+    irPara(nav.dataset.ir);
+    return;
+  }
   const a = ev.target.closest('[data-dash]'); if(!a) return;
   if(a.dataset.dash==='registrar') abrirRegistro();
   if(a.dataset.dash==='marcar'){ const li = a.closest('[data-key]'); if(li){ toggleConfirmado(li.dataset.key); renderDashboard(); } }
