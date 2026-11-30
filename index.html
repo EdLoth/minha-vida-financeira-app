@@ -1591,8 +1591,14 @@
 .of-history-empty strong{color:var(--ink)}
 @media(max-width:640px){.of-history-section{padding:15px}.of-history-kpis{grid-template-columns:1fr}.of-history-kpis b{margin-top:3px}}
 
+
+.of-chart-position-label{display:flex;align-items:center;gap:9px;color:#a6bfcb;font:600 11px 'Inter',sans-serif}
+.of-chart-position-label select{font:600 12px 'Inter',sans-serif;color:#e9f5f8;min-width:150px;max-width:240px;outline:none;border:1px solid #31545f;border-radius:10px;background:#17313b;padding:9px 12px;cursor:pointer}
+.of-chart-position-label select:focus-visible{border-color:#57d8cf}
+@media(max-width:640px){.of-chart-position-label{width:100%;justify-content:space-between}.of-chart-position-label select{flex:1;max-width:240px}}
+
 </style>
-<link rel="stylesheet" href="rebrand.css?v=01ad1d501323">
+<link rel="stylesheet" href="rebrand.css?v=8257fc7f2994">
 </head>
 <body>
 <div class="portao" id="portao">
@@ -1761,7 +1767,7 @@
           <details class="of-compact-details"><summary>Ver posições <span>Detalhes</span></summary><div class="of-list" id="ofListaInvestimentos"></div></details>
         </section>
         <section class="of-panel of-chart-panel" aria-label="Evolução consolidada">
-          <div class="of-panel-top"><span class="of-heading"><span class="of-icon">▧</span> Evolução do patrimônio</span></div>
+          <div class="of-panel-top"><span class="of-heading"><span class="of-icon">▧</span> Evolução dos investimentos</span></div>
           <div class="of-number" id="ofUltimoTotal">—</div>
           <div id="ofGrafico"><div class="of-empty">Ainda não há histórico sincronizado para exibir o gráfico.</div></div>
         </section>
@@ -1822,9 +1828,9 @@
     </div>
   </form>
 </div>
-<script src="motor.js?v=01ad1d501323"></script>
-<script src="sync.js?v=01ad1d501323"></script>
-<script src="inteligencia.js?v=01ad1d501323"></script>
+<script src="motor.js?v=8257fc7f2994"></script>
+<script src="sync.js?v=8257fc7f2994"></script>
+<script src="inteligencia.js?v=8257fc7f2994"></script>
 <script>
 /* =========================================================================
    DADOS — tudo vem de data/financas.json, no repositório privado (lido e
@@ -1952,15 +1958,34 @@ document.getElementById('mesProximo').addEventListener('click', ()=>{
  * One snapshot is one observation; historical earnings are never invented.
  */
 let openFinanceRange='all';
+let openFinanceSelectedPosition=null; // null: escolhe a aplicação confirmada, 'total': somatório observado
 let openFinanceShowForecast=false; // gráfico principal mostra somente dados efetivamente observados
 function renderOpenFinanceGraph(history, invest){
   const root=document.getElementById('ofGrafico'); if(!root)return;
-  const hist=history.slice().filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.data)&&Number.isFinite(Number(x.valor))).sort((a,b)=>a.data.localeCompare(b.data));
+  const snap=DADOS?.openFinance||{};
+  const confirmations=Array.isArray(snap.aportesConfirmados)?snap.aportesConfirmados:[];
+  if(openFinanceSelectedPosition===null){
+    const first=confirmations.find(c=>invest.some(p=>String(p.id)===String(c.investimentoId)));
+    openFinanceSelectedPosition=first?String(first.investimentoId):'total';
+  }
+  const active=invest.find(p=>String(p.id)===openFinanceSelectedPosition);
+  const individual=Array.isArray(snap.historicoInvestimentos)?snap.historicoInvestimentos.find(h=>active&&String(h.investimentoId)===String(active.id))?.observacoes||[]:[];
+  const observed=active?individual.filter(p=>p&&/^\d{4}-\d{2}-\d{2}$/.test(p.data)&&Number.isFinite(Number(p.saldo))).map(p=>({data:p.data,valor:Number(p.saldo),tipo:'observado'})):history.slice().filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.data)&&Number.isFinite(Number(x.valor))).map(x=>({...x,tipo:'observado'}));
+  if(active&&Number.isFinite(Number(active.valor))){
+    const date=active.dataReferenciaProvedor||snap.atualizadoEm;
+    if(/^\d{4}-\d{2}-\d{2}$/.test(date))observed.push({data:date,valor:Number(active.valor),tipo:'observado'});
+  }
+  const confirmed=active?confirmations.filter(x=>String(x.investimentoId)===String(active.id)&&/^\d{4}-\d{2}-\d{2}$/.test(x.data)&&Number.isFinite(Number(x.valor))).map(x=>({data:x.data,valor:Number(x.valor),tipo:'aporte_confirmado'})):[];
+  const byDate=new Map();
+  for(const p of confirmed)byDate.set(p.data,p);
+  for(const p of observed)byDate.set(p.data,p);
+  const hist=[...byDate.values()].sort((a,b)=>a.data.localeCompare(b.data));
   const last=hist[hist.length-1];
   const money=v=>Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
   const escOf=v=>String(v).replace(/[&<>"']/g,t=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[t]));
   const periods=[['d7','7 dias'],['d30','30 dias'],['d90','90 dias'],['all','Tudo']];
-  const toolbar='<div class="of-chart-toolbar"><div class="of-chart-range" role="group" aria-label="Período da evolução">'+periods.map(([key,label])=>'<button type="button" data-of-range="'+key+'" aria-pressed="'+(openFinanceRange===key)+'">'+label+'</button>').join('')+'</div><span class="of-chart-real-tag">● Histórico real</span></div>';
+  const positionOpts='<label class="of-chart-position-label">Visualizar <select id="ofPositionSelect" aria-label="Selecionar investimento do gráfico"><option value="total" '+(!active?'selected':'')+'>Patrimônio total</option>'+invest.filter(p=>p.id).map((p,i)=>'<option value="'+escOf(p.id)+'" '+(active&&String(active.id)===String(p.id)?'selected':'')+'>'+escOf(p.instituicao||'Banco')+' · CDB '+(i+1)+(p.dataCompra?' ('+escOf(p.dataCompra.slice(8,10)+'/'+p.dataCompra.slice(5,7))+')':'')+'</option>').join('')+'</select></label>';
+  const toolbar='<div class="of-chart-toolbar"><div class="of-chart-range" role="group" aria-label="Período da evolução">'+periods.map(([key,label])=>'<button type="button" data-of-range="'+key+'" aria-pressed="'+(openFinanceRange===key)+'">'+label+'</button>').join('')+'</div>'+positionOpts+'</div>';
   if(!last){root.innerHTML=toolbar+'<p class="of-chart-caption">O histórico será exibido depois da primeira sincronização de investimentos.</p>';return;}
   const windowDays={d7:7,d30:30,d90:90,all:Infinity}[openFinanceRange]??Infinity;
   const cutoff=windowDays===Infinity?-Infinity:Date.parse(last.data+'T12:00:00Z')-windowDays*86400000;
@@ -1969,7 +1994,7 @@ function renderOpenFinanceGraph(history, invest){
   const values=actual.map(p=>Number(p.valor)),lo=Math.min(...values),hi=Math.max(...values);
   const pad=Math.max((hi-lo)*.22,hi*.035,1);
   const floor=Math.max(0,lo-pad),ceil=hi+pad,range=Math.max(ceil-floor,.01);
-  const pts=actual.map((p,i)=>({date:p.data,value:Number(p.valor),x:actual.length===1?W/2:L+(W-L-R)*(i/(actual.length-1)),y:T+(H-T-B)*(1-(Number(p.valor)-floor)/range)}));
+  const pts=actual.map((p,i)=>({date:p.data,value:Number(p.valor),tipo:p.tipo||'observado',x:actual.length===1?W/2:L+(W-L-R)*(i/(actual.length-1)),y:T+(H-T-B)*(1-(Number(p.valor)-floor)/range)}));
   const first=pts[0],lastPoint=pts[pts.length-1];
   function smooth(ps){
     if(ps.length<2)return '';
@@ -1984,7 +2009,7 @@ function renderOpenFinanceGraph(history, invest){
   }
   const line=smooth(pts), area=pts.length>1?line+' L'+lastPoint.x+' '+(H-B)+' L'+first.x+' '+(H-B)+' Z':'';
   const change=pts.length>1?lastPoint.value-first.value:null;
-  const chip=change==null?'Aguardando mais registros':((change>=0?'+':'')+money(change)+' no período');
+  const chip=change==null?'Aguardando mais registros':((change>=0?'+':'')+money(change)+' desde '+(pts[0].tipo==='aporte_confirmado'?'o aporte confirmado':'a primeira observação')+' no período');
   const svg='<svg class="of-graph" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Evolução real dos investimentos: '+escOf(money(lastPoint.value))+'">'+
     '<defs><linearGradient id="ofGraphGradient" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#36D7DB" stop-opacity=".26"/><stop offset="100%" stop-color="#36D7DB" stop-opacity="0"/></linearGradient><filter id="ofGraphGlow" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="5"/></filter></defs>'+
     [0.25,0.5,0.75].map(n=>'<path class="of-graph-grid" d="M'+L+' '+(T+(H-T-B)*n)+' H'+(W-R)+'"/>').join('')+
@@ -1997,14 +2022,14 @@ function renderOpenFinanceGraph(history, invest){
   root.innerHTML=toolbar+'<div class="of-chart-meta"><strong>'+money(lastPoint.value)+'</strong><span class="of-chart-change">'+escOf(chip)+'</span></div>'+
     '<div class="of-chart-interactive">'+svg+'<div class="of-chart-tooltip" hidden></div></div>'+
     '<div class="of-graph-labels"><span>'+escOf(actual[0].data.split('-').reverse().join('/'))+'</span><span>'+escOf(last.date||last.data.split('-').reverse().join('/'))+'</span></div>'+
-    '<p class="of-chart-caption">Patrimônio investido observado · Não inclui saldo bancário nem projeções. '+(hist.length===1?'O gráfico ganha uma curva conforme novas datas são sincronizadas.':'')+'</p>';
+    '<p class="of-chart-caption">'+(active?'Investimento individual. ':'Patrimônio consolidado. ')+(confirmed.length?'O ponto de '+escOf(confirmed[0].data.split('-').reverse().join('/'))+' é o aporte inicial de '+money(confirmed[0].valor)+' confirmado pelo titular, não um extrato diário. ':'')+'Os demais pontos são saldos observados. Não há valores inventados entre as datas. '+(hist.length===1?'A curva aparece com registros de datas diferentes.':'')+'</p>';
   const canvas=root.querySelector('.of-chart-interactive'),chart=root.querySelector('svg');
   const cross=root.querySelector('.of-crosshair'),dot=root.querySelector('.of-active-dot'),tip=root.querySelector('.of-chart-tooltip');
   function focus(index){
     const p=pts[index];if(!p)return;
     cross.setAttribute('x1',p.x);cross.setAttribute('x2',p.x);cross.setAttribute('visibility','visible');
     dot.setAttribute('cx',p.x);dot.setAttribute('cy',p.y);dot.setAttribute('visibility','visible');
-    tip.innerHTML='<small>'+escOf(p.date.split('-').reverse().join('/'))+'</small><strong>'+money(p.value)+'</strong>';
+    tip.innerHTML='<small>'+escOf(p.date.split('-').reverse().join('/'))+' · '+(p.tipo==='aporte_confirmado'?'Aporte inicial confirmado':'Saldo observado')+'</small><strong>'+money(p.value)+'</strong>';
     tip.hidden=false;
     tip.style.left=Math.max(72,Math.min(canvas.clientWidth-72,p.x/W*canvas.clientWidth))+'px';
   }
@@ -2018,7 +2043,8 @@ function renderOpenFinanceGraph(history, invest){
   chart.addEventListener('pointerleave',clear);
   chart.addEventListener('focusin',ev=>{const p=ev.target.closest('[data-of-point]');if(p)focus(Number(p.dataset.ofPoint));});
   chart.addEventListener('focusout',clear);
-  root.querySelectorAll('[data-of-range]').forEach(btn=>btn.addEventListener('click',()=>{openFinanceRange=btn.dataset.ofRange;renderOpenFinanceGraph(hist,invest);}));
+  root.querySelectorAll('[data-of-range]').forEach(btn=>btn.addEventListener('click',()=>{openFinanceRange=btn.dataset.ofRange;renderOpenFinanceGraph(history,invest);}));
+  root.querySelector('#ofPositionSelect')?.addEventListener('change',ev=>{openFinanceSelectedPosition=ev.target.value;openFinanceRange='all';renderOpenFinanceGraph(history,invest);});
 }
 /* Ação manual real: dispara o workflow privado, acompanha seu resultado e relê o JSON. */
 let ofSyncRunning=false;
@@ -4800,10 +4826,10 @@ async function iniciar(){
 }
 
 /* ---------- versão do app ----------
-   A publicação troca 01ad1d501323 pelo commit e grava versao.txt ao lado. Se o celular está com uma
+   A publicação troca 8257fc7f2994 pelo commit e grava versao.txt ao lado. Se o celular está com uma
    versão velha na memória (ou no cache), o app recarrega com ?v=<nova> no endereço, o que obriga o
    navegador a baixar index.html, motor.js e sync.js de novo. Uma tentativa por versão. */
-const APP_VERSAO = '01ad1d501323';
+const APP_VERSAO = '8257fc7f2994';
 async function conferirVersaoDoApp(){
   if(APP_VERSAO.startsWith('__') || MODO_LOCAL) return;
   try{
